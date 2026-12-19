@@ -1,7 +1,12 @@
-PILGRIM'S PROGRESS — FIRE RED-INSPIRED MOBILE REBUILD
+PILGRIM'S PROGRESS — BUILDING INTERACTION UPDATE
 
-Upload this index.html to the root of your existing GitHub repository, replacing the previous index.html, then commit the change. Vercel will redeploy automatically.
+This update fixes doorway interaction and adds inspectable furnishings inside buildings.
 
-This rebuild uses a 240x176 pixel-art game viewport, crisp nearest-neighbor scaling, a tile-based scrolling map, redesigned pixel sprites, and touch controls designed for iPhone. It retains the City of Destruction districts, buildings, townspeople, and family-home characters.
+Controls:
+- D-pad: move
+- A: interact with people, doors, counters, shelves, and furnishings
+- B: exit a building
 
-This is an original game inspired by classic Game Boy Advance-era RPG presentation; it does not use Pokémon artwork or assets.
+Upload this index.html to the root of your existing GitHub repository, replacing the current index.html, then commit. Vercel will redeploy automatically.
+
+Tip: To enter a building, stand directly below its front door, face north (up), and press A. Inside, stand beside a person or furnishing, face it, and press A.
