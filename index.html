@@ -2,187 +2,77 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Pilgrim's Progress — First Journey</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#101a24">
+<title>Pilgrim's Progress — Chapter 1</title>
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:#111827; color:#f8fafc; font-family:system-ui, sans-serif; display:flex; min-height:100vh; align-items:center; justify-content:center; padding:12px; }
-  #shell { width:min(100%, 960px); }
-  header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 10px; }
-  h1 { font-size:clamp(17px,3vw,24px); margin:0; letter-spacing:.04em; }
-  .sub { color:#a7b4c8; font-size:12px; }
-  #gamewrap { position:relative; border:4px solid #64748b; border-radius:10px; overflow:hidden; background:#1b352a; box-shadow:0 14px 45px #0008; }
-  canvas { display:block; width:100%; height:auto; image-rendering:pixelated; image-rendering:crisp-edges; touch-action:none; }
-  #hud { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
-  .pill { background:#243247; border:1px solid #40516a; border-radius:999px; padding:6px 11px; font-size:12px; }
-  #help { color:#cbd5e1; font-size:12px; line-height:1.45; margin-top:8px; }
-  #controls { display:none; justify-content:space-between; align-items:center; gap:16px; margin-top:12px; user-select:none; }
-  .pad { display:grid; grid-template-columns:44px 44px 44px; grid-template-rows:44px 44px 44px; gap:4px; }
-  .pad button, #act { border:1px solid #64748b; background:#29384e; color:white; border-radius:9px; font-size:18px; touch-action:none; }
-  .pad button:active,#act:active { background:#47617f; }
-  #act { min-width:86px; height:56px; font-size:14px; font-weight:700; }
-  .empty { visibility:hidden; }
-  @media (pointer:coarse) { #controls { display:flex; } }
-  #toast { color:#fcd58a; min-height:20px; font-size:12px; margin-top:6px; }
-  footer { color:#8291a7; font-size:11px; margin-top:8px; text-align:center; }
+:root{color-scheme:dark;--ink:#f7f0dc;--gold:#e6c987;--panel:#172635;--line:#8f9c9d;--muted:#b9c6c4}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#101a24;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+body{min-height:100svh;display:flex;justify-content:center;align-items:center;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+#app{width:min(100%,900px);display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:clamp(17px,4vw,25px);letter-spacing:.09em;margin:0;color:#f4dfae}.chapter{font-size:12px;color:#b6c5c1;margin-top:2px}.chapterTag{font-size:11px;color:#d8c18c;text-align:right}
+#frame{border:4px solid #7d8b88;border-radius:12px;background:#253c39;box-shadow:0 10px 35px #0009;overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;image-rendering:pixelated;touch-action:none}
+#hud{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid #52666a;background:#1b2d3a;border-radius:7px;padding:6px 9px;font-size:12px;color:#f4e6c5}
+#message{background:#172635;border:2px solid #9a8b68;border-radius:10px;padding:10px 13px;min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:4px}#speaker{font-weight:800;color:#f1d18c;font-size:13px;letter-spacing:.04em}#line{font-size:15px;line-height:1.35;color:#fff9e9}#hint{font-size:11px;color:#b9c6c4}
+#controls{display:flex;align-items:center;justify-content:space-between;gap:18px;user-select:none;-webkit-user-select:none;touch-action:none}.pad{display:grid;grid-template-columns:58px 58px 58px;grid-template-rows:52px 52px 52px;gap:5px}.pad button,.action{border:2px solid #75888d;background:linear-gradient(#344d5d,#243a49);color:white;border-radius:12px;font-size:22px;font-weight:800;box-shadow:0 3px 0 #101b25;touch-action:none}.pad button:active,.action:active,.pad button.down{background:#587486;transform:translateY(2px);box-shadow:0 1px 0 #101b25}.blank{visibility:hidden}.action{height:66px;min-width:118px;padding:0 13px;font-size:15px;letter-spacing:.04em;background:linear-gradient(#8d6939,#674a2c);border-color:#d0b27a}
+#footnote{font-size:11px;color:#91a5a5;text-align:center;line-height:1.35}
+@media(min-width:700px){#app{gap:12px}.pad{grid-template-columns:64px 64px 64px;grid-template-rows:58px 58px 58px}.action{height:72px;min-width:140px}}
+@media(orientation:landscape) and (max-height:560px){body{padding:5px}#app{width:min(100%,1050px);display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:7px 12px;align-items:center}header{grid-column:1/-1}#frame{grid-row:2/5}#hud{grid-column:2;align-self:end}#message{grid-column:2;min-height:86px}#controls{grid-column:2;justify-content:space-between;gap:6px}.pad{grid-template-columns:43px 43px 43px;grid-template-rows:40px 40px 40px;gap:3px}.pad button{font-size:18px}.action{min-width:75px;height:54px;padding:0 5px;font-size:11px}#footnote{grid-column:1/-1}}
 </style>
 </head>
 <body>
-<div id="shell">
-  <header><div><h1>PILGRIM'S PROGRESS</h1><div class="sub">THE JOURNEY BEGINS · CHAPTER 1</div></div><div class="sub">A small pixel-art RPG prototype</div></header>
-  <div id="gamewrap"><canvas id="game" width="640" height="416" aria-label="Pilgrim's Progress game"></canvas></div>
-  <div id="hud">
-    <span class="pill" id="place">CITY OF DESTRUCTION</span>
-    <span class="pill" id="quest">QUEST: Find Evangelist</span>
-    <span class="pill" id="status">BURDEN: Heavy</span>
-  </div>
-  <div id="controls">
-    <div class="pad">
-      <button class="empty"> </button><button data-dir="up">▲</button><button class="empty"> </button>
-      <button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
-      <button class="empty"> </button><button class="empty"> </button><button class="empty"> </button>
-    </div>
-    <button id="act">TALK / ACT</button>
-  </div>
-  <div id="toast">Explore the city. Find the traveler who can point you toward the narrow way.</div>
-  <div id="help"><b>Controls:</b> Arrow keys or WASD to walk · Space or Enter to talk / interact. On a phone, use the directional pad and TALK / ACT. Walk up to a person or sign and press interact.</div>
-  <footer>Prototype 0.1 · Original game code and artwork · Inspired by John Bunyan's public-domain allegory</footer>
+<div id="app">
+<header><div><h1>PILGRIM'S PROGRESS</h1><div class="chapter">CHAPTER 1 · THE CITY OF DESTRUCTION</div></div><div class="chapterTag">A JOURNEY OF FAITH<br>AND PERSEVERANCE</div></header>
+<div id="frame"><canvas id="game" width="720" height="480" aria-label="Pilgrim's Progress game map"></canvas></div>
+<div id="hud"><span class="chip" id="place">CITY OF DESTRUCTION</span><span class="chip" id="quest">QUEST · FIND EVANGELIST</span><span class="chip" id="burden">BURDEN · HEAVY</span></div>
+<div id="message" aria-live="polite"><div id="speaker">THE JOURNEY BEGINS</div><div id="line">Find Evangelist. He may know the way out of this city.</div><div id="hint">Walk close to a person and face them, then tap TALK.</div></div>
+<div id="controls"><div class="pad" aria-label="Movement controls"><button class="blank" tabindex="-1"></button><button data-dir="up" aria-label="Move up">▲</button><button class="blank" tabindex="-1"></button><button data-dir="left" aria-label="Move left">◀</button><button data-dir="down" aria-label="Move down">▼</button><button data-dir="right" aria-label="Move right">▶</button><button class="blank" tabindex="-1"></button><button class="blank" tabindex="-1"></button><button class="blank" tabindex="-1"></button></div><button class="action" id="act">TALK / ACT</button></div>
+<div id="footnote">Hold a direction to walk · Face a person and tap TALK · On a keyboard use WASD / arrow keys and Enter</div>
 </div>
 <script>
-(() => {
-const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
-ctx.imageSmoothingEnabled = false;
-const TS=32, W=20, H=13;
-const map = [
-"####################",
-"#gggggggggggggggggg#",
-"#gggggggggggggggggg#",
-"#gggggggggggggggggg#",
-"#gggggggggggggggggg#",
-"#gggggggggggggggggg#",
-"#gggggggggggggggggg#",
-"#gggggggggggggggggg#",
-"#gggggggggggggggggg#",
-"#gggggggggggggggggg#",
-"#gggggggggggggggggg#",
-"#gggggggggggggggggg#",
-"####################"
-];
-const buildings = [
- {x:2,y:2,w:4,h:3,name:"Old Market"},
- {x:13,y:2,w:4,h:3,name:"Town Hall"},
- {x:2,y:8,w:4,h:3,name:"Workshop"},
- {x:13,y:8,w:4,h:3,name:"Inn"}
-];
-const blocked = new Set();
-for (const b of buildings) for(let y=b.y;y<b.y+b.h;y++) for(let x=b.x;x<b.x+b.w;x++) blocked.add(`${x},${y}`);
-const player={x:9,y:9,dir:"up",step:0};
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+const T=40,COLS=18,ROWS=12;
+const player={x:8,y:9,dir:'up',frame:0};
+const buildings=[{x:1,y:2,w:4,h:3,name:'MARKET'},{x:13,y:2,w:4,h:3,name:'TOWN HALL'},{x:1,y:7,w:4,h:3,name:'WORKSHOP'},{x:13,y:7,w:4,h:3,name:'THE INN'}];
 const npcs=[
- {x:8,y:5,name:"Townsperson",color:"#d9a46b",talk:["You look troubled, traveler.","Many here are busy with the things of this city. Few think about the road beyond it."]},
- {x:11,y:7,name:"Old Man",color:"#c5cbd4",talk:["A heavy burden is no small thing.","Have you considered where your road is leading?"]},
- {x:9,y:2,name:"Evangelist",color:"#e5c27c",talk:["Why do you remain in the City of Destruction?","You must flee from the wrath to come. Seek the Wicket Gate. It is the way set before you.","Do not delay. Look for the path beyond the eastern road."] , evangelist:true}
+{x:7,y:5,name:'TOWNSPERSON',shirt:'#c17b4b',hair:'#52392e',lines:['You look troubled, traveler.','Most people here are occupied with the things of this city. Few think about the road beyond it.']},
+{x:10,y:7,name:'OLD MAN',shirt:'#87949b',hair:'#d0c5b2',lines:['A heavy burden is not easily carried.','Have you considered where your road is leading?']},
+{x:9,y:2,name:'EVANGELIST',shirt:'#d9b46d',hair:'#796044',evangelist:true,lines:['Why do you remain in the City of Destruction?','You must flee from the wrath to come. Seek the Wicket Gate. It is the way set before you.','Do not delay, Christian. Keep your eyes on the path ahead.']}
 ];
-const signs=[{x:17,y:6,text:["CITY OF DESTRUCTION","The road out lies to the east."]},{x:7,y:10,text:["NOTICE BOARD","'What shall I do to be saved?'"]}];
-let dialogue=null, dialogIndex=0, questDone=false, toastTimer=0, moveCooldown=0;
-function tile(x,y){return map[y]?.[x]||'#';}
-function blockedAt(x,y){return x<0||y<0||x>=W||y>=H||tile(x,y)==='#'||blocked.has(`${x},${y}`)||npcs.some(n=>n.x===x&&n.y===y);}
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
-function text(t,x,y,size=10,color="#fff"){ctx.font=`${size}px monospace`;ctx.fillStyle=color;ctx.fillText(t,x,y);}
-function drawGround(){
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  let px=x*TS,py=y*TS;
-  if(tile(x,y)==='#'){rect(px,py,TS,TS,"#273b37");rect(px,py,TS,5,"#40524a");continue;}
-  rect(px,py,TS,TS,((x+y)%2)?"#5c9855":"#57904f");
-  // tiny grass pixels
-  if((x*7+y*11)%5===0){rect(px+7,py+9,2,3,"#80b967");rect(px+22,py+24,2,2,"#3e7544");}
- }
- // cobbled central road
- for(let y=1;y<12;y++)for(let x=8;x<12;x++){rect(x*TS,y*TS,TS,TS,"#9b8b6e");rect(x*TS+2,y*TS+2,28,28,"#aa9a7c");rect(x*TS+15,y*TS+3,1,26,"#8c7c62");}
+const signs=[{x:16,y:5,name:'CITY SIGN',lines:['CITY OF DESTRUCTION','The road out lies to the east.']},{x:6,y:10,name:'NOTICE BOARD',lines:['NOTICE BOARD','“What shall I do to be saved?”']}];
+let dialog=null,dialogIndex=0,questDone=false,held=null,repeatTimer=0,lastTime=0;
+const trees=[[0,5],[5,5],[17,1],[17,9],[6,11],[12,11],[12,3],[0,10]];
+function solid(x,y){if(x<0||y<0||x>=COLS||y>=ROWS)return true;if(buildings.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h))return true;if(trees.some(p=>p[0]===x&&p[1]===y))return true;return npcs.some(n=>n.x===x&&n.y===y);}
+function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function label(s,x,y,size=11,color='#fff1cf'){ctx.font=`bold ${size}px monospace`;ctx.fillStyle=color;ctx.fillText(s,x,y)}
+function drawGround(){for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){let px=x*T,py=y*T;box(px,py,T,T,(x+y)%2?'#588f50':'#4f874a');if((x*9+y*13)%4===0){box(px+8,py+12,3,4,'#79aa61');box(px+29,py+30,2,3,'#3f7545')}}
+// broad stone avenue
+for(let y=0;y<ROWS;y++)for(let x=7;x<11;x++){let px=x*T,py=y*T;box(px,py,T,T,'#9c927b');box(px+2,py+2,T-4,T-4,'#b6a98d');box(px+4,py+18,12,2,'#a09379');box(px+23,py+5,12,2,'#a09379')}
+// path edging
+for(let y=0;y<ROWS;y++){box(6*T+35,y*T,5, T,'#c4b58e');box(11*T,y*T,5,T,'#c4b58e')}}
+function drawBuilding(b){let x=b.x*T,y=b.y*T,w=b.w*T,h=b.h*T;box(x-4,y+13,w+8,h-7,'#41372e');box(x,y+15,w,h-15,'#c9ad7e');box(x-5,y+8,w+10,14,'#6f3932');for(let i=0;i<b.w;i++){box(x+i*T+3,y+2,T-6,12,i%2?'#a95545':'#984b40')}box(x+w/2-15,y+h-38,30,38,'#65452f');box(x+w/2-9,y+h-32,18,32,'#815a3b');box(x+13,y+39,17,19,'#6c8f9b');box(x+w-30,y+39,17,19,'#6c8f9b');box(x+15,y+41,13,15,'#b8d9d8');box(x+w-28,y+41,13,15,'#b8d9d8');label(b.name,x+8,y+31,10,'#fff4d9')}
+function drawTree(x,y){let px=x*T,py=y*T;box(px+17,py+23,8,16,'#755038');box(px+5,py+5,31,25,'#28653e');box(px+10,py,24,23,'#39804a');box(px+13,py+4,5,5,'#62a65b')}
+function person(x,y,shirt,hair,playerChar=false,frame=0){let px=x*T,py=y*T;box(px+10,py+31,22,5,'#345a3b');let bob=playerChar&&frame%2?1:0;py+=bob;box(px+15,py+4,13,14,'#e4b78c');box(px+14,py+2,15,7,hair);box(px+12,py+15,19,17,shirt);box(px+13,py+29,7,9,'#4b3c32');box(px+24,py+29,7,9,'#4b3c32');box(px+18,py+10,2,2,'#2c251f');box(px+25,py+10,2,2,'#2c251f');if(playerChar){box(px+10,py+16,4,13,'#c49a64');box(px+30,py+16,4,13,'#c49a64');box(px+15,py+36,7,3,'#342c28');box(px+24,py+36,7,3,'#342c28')}}
+function draw(){drawGround();buildings.forEach(drawBuilding);trees.forEach(([x,y])=>drawTree(x,y));signs.forEach(s=>{let x=s.x*T,y=s.y*T;box(x+16,y+17,8,22,'#765033');box(x+4,y+5,32,18,'#e2cb94');label('?',x+16,y+21,15,'#4d3a24')});npcs.forEach(n=>{person(n.x,n.y,n.shirt,n.hair);label(n.name,n.x*T-5,n.y*T-4,9,'#fff5d9')});person(player.x,player.y,'#527fb5','#45362b',true,player.frame);
+box(12,11,210,28,'#1d302a');label('CITY OF DESTRUCTION',22,30,14,'#f3dfad');
+// target hint
+let t=target();if(t){box( player.x*T+9,player.y*T-9,22,12,'#f3d58c');label('!',player.x*T+16,player.y*T,12,'#3a3024')}
 }
-function drawBuilding(b){
- let x=b.x*TS,y=b.y*TS,w=b.w*TS,h=b.h*TS;
- rect(x-3,y+8,w+6,h-5,"#453d36");
- rect(x,y+12,w,h-12,"#c2a477");
- rect(x-4,y+8,w+8,13,"#783f37");
- for(let i=0;i<b.w;i++){rect(x+i*TS+4,y+3,24,10,"#9c5143");}
- rect(x+w/2-12,y+h-35,24,35,"#634633");
- rect(x+w/2-7,y+h-30,14,30,"#79543a");
- rect(x+10,y+35,14,15,"#6b8d9c");rect(x+w-24,y+35,14,15,"#6b8d9c");
- rect(x+11,y+36,12,13,"#b7d7d5");rect(x+w-23,y+36,12,13,"#b7d7d5");
- text(b.name,x+5,y+27,8,"#fff4d7");
-}
-function drawPerson(x,y,shirt,hair="#513b2e",isPlayer=false){
- let px=x*TS+8,py=y*TS+5;
- // shadow
- rect(px+2,py+23,16,4,"#345b3a");
- // hair/head
- rect(px+5,py+1,10,9,"#e5b88b");rect(px+4,py,12,5,hair);
- // body and tunic
- rect(px+3,py+10,14,11,shirt);rect(px+5,py+20,4,6,"#493d36");rect(px+12,py+20,4,6,"#493d36");
- rect(px+6,py+4,2,2,"#29231e");rect(px+12,py+4,2,2,"#29231e");
- if(isPlayer){rect(px+1,py+11,3,9,"#b98a55");rect(px+17,py+11,3,9,"#b98a55");}
-}
-function draw(){
- drawGround(); buildings.forEach(drawBuilding);
- // decorative trees
- [[1,6],[6,6],[18,2],[18,9],[7,11],[12,11],[11,3]].forEach(([x,y])=>{
-  rect(x*TS+13,y*TS+17,7,13,"#765038");rect(x*TS+4,y*TS+2,24,20,"#2e6842");rect(x*TS+8,y*TS,16,16,"#3e8550");
- });
- signs.forEach(s=>{rect(s.x*TS+9,s.y*TS+8,14,19,"#704a2d");rect(s.x*TS+3,s.y*TS+3,26,13,"#e0c98e");text("?",s.x*TS+13,s.y*TS+13,10,"#45351f");});
- npcs.forEach(n=>{drawPerson(n.x,n.y,n.color,n.evangelist?"#c9a66e":"#604735");text(n.name,n.x*TS-5,n.y*TS-1,8,"#fff7d4");});
- drawPerson(player.x,player.y,"#557bb0","#46382d",true);
- // top label
- rect(8,8,184,20,"#1d2a25");text("CITY OF DESTRUCTION",15,22,10,"#f4e5b9");
- if(dialogue) drawDialogue();
-}
-function drawDialogue(){
- rect(12,canvas.height-112,canvas.width-24,100,"#182333");
- ctx.strokeStyle="#d7c18d";ctx.lineWidth=3;ctx.strokeRect(13.5,canvas.height-110.5,canvas.width-27,97);
- text(dialogue.name,28,canvas.height-88,12,"#f5d78e");
- const lines=wrap(dialogue.lines[dialogIndex]||"",76);
- lines.slice(0,3).forEach((l,i)=>text(l,28,canvas.height-66+i*15,11,"#fff"));
- text("SPACE / ENTER  ▸",canvas.width-150,canvas.height-25,9,"#a9c7e8");
-}
-function wrap(str,max){let words=str.split(" "),out=[],line="";for(let w of words){if((line+" "+w).trim().length>max){out.push(line);line=w;}else line=(line+" "+w).trim();}if(line)out.push(line);return out;}
-function nearTarget(){
- const dx={up:0,down:0,left:-1,right:1}[player.dir],dy={up:-1,down:1,left:0,right:0}[player.dir];
- const x=player.x+dx,y=player.y+dy;
- return {x,y,n:npcs.find(n=>n.x===x&&n.y===y),s:signs.find(s=>s.x===x&&s.y===y)};
-}
-function interact(){
- if(dialogue){dialogIndex++;if(dialogIndex>=dialogue.lines.length){if(dialogue.evangelist){questDone=true;document.getElementById("quest").textContent="QUEST COMPLETE: Find the Wicket Gate";document.getElementById("status").textContent="BURDEN: Still heavy · Hope awakened";say("Evangelist has shown you the direction of the Wicket Gate.");}dialogue=null;}draw();return;}
- const t=nearTarget();
- if(t.n){dialogue={name:t.n.name,lines:t.n.talk,evangelist:!!t.n.evangelist};dialogIndex=0;draw();return;}
- if(t.s){dialogue={name:"Sign",lines:t.s.text};dialogIndex=0;draw();return;}
- say("There is no one close enough to speak with.");
-}
-function say(s){document.getElementById("toast").textContent=s;toastTimer=220;}
-function move(dir){
- if(dialogue)return;
- player.dir=dir;
- const dx={up:0,down:0,left:-1,right:1}[dir],dy={up:-1,down:1,left:0,right:0}[dir];
- const nx=player.x+dx,ny=player.y+dy;
- if(!blockedAt(nx,ny)){player.x=nx;player.y=ny;player.step++;draw();}
-}
-const held={};
-window.addEventListener("keydown",e=>{
- const k=e.key.toLowerCase();
- if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
- if(k===" "||k==="enter"){if(!e.repeat)interact();return;}
- const d={"arrowup":"up","w":"up","arrowdown":"down","s":"down","arrowleft":"left","a":"left","arrowright":"right","d":"right"}[k];
- if(d){held[d]=true;move(d);}
-});
-window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();const d={"arrowup":"up","w":"up","arrowdown":"down","s":"down","arrowleft":"left","a":"left","arrowright":"right","d":"right"}[k];if(d)held[d]=false;});
-document.querySelectorAll("[data-dir]").forEach(b=>{
- const d=b.dataset.dir;
- b.addEventListener("pointerdown",e=>{e.preventDefault();held[d]=true;move(d);});
- ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>held[d]=false));
-});
-document.getElementById("act").addEventListener("click",interact);
-function loop(){if(toastTimer>0)toastTimer--;if(moveCooldown>0)moveCooldown--;else{for(const d of ["up","down","left","right"])if(held[d]){move(d);moveCooldown=8;break;}}requestAnimationFrame(loop);}
-draw();loop();
+function target(){let v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[player.dir],x=player.x+v[0],y=player.y+v[1];return npcs.find(n=>n.x===x&&n.y===y)||signs.find(s=>s.x===x&&s.y===y)||null}
+function setMessage(who,line,hint=''){document.getElementById('speaker').textContent=who;document.getElementById('line').textContent=line;document.getElementById('hint').textContent=hint}
+function move(dir){if(dialog)return;player.dir=dir;let v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir],nx=player.x+v[0],ny=player.y+v[1];if(!solid(nx,ny)){player.x=nx;player.y=ny;player.frame++}draw()}
+function interact(){if(dialog){dialogIndex++;if(dialogIndex>=dialog.lines.length){if(dialog.evangelist){questDone=true;document.getElementById('quest').textContent='QUEST · SEEK THE WICKET GATE';document.getElementById('burden').textContent='BURDEN · HEAVY, BUT HOPE AWAKENED';setMessage('THE JOURNEY CONTINUES','Evangelist has pointed you toward the Wicket Gate.','Your next destination is beyond the city.')}else setMessage('THE CITY OF DESTRUCTION','Continue exploring the city.','Face someone and tap TALK to speak.');dialog=null}else setMessage(dialog.name,dialog.lines[dialogIndex],'Tap TALK to continue.');draw();return}
+let t=target();if(t){dialog={name:t.name,lines:t.lines,evangelist:!!t.evangelist};dialogIndex=0;setMessage(t.name,t.lines[0],'Tap TALK to continue.');draw()}else setMessage('NO ONE THERE','There is nobody directly in front of you.','Move next to a person, face them, then tap TALK.');}
+function pressDir(dir){held=dir;move(dir);repeatTimer=0}
+function releaseDir(){held=null}
+document.querySelectorAll('[data-dir]').forEach(btn=>{let d=btn.dataset.dir;btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);btn.classList.add('down');pressDir(d)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,e=>{btn.classList.remove('down');releaseDir()}))});
+document.getElementById('act').addEventListener('pointerdown',e=>e.preventDefault());document.getElementById('act').addEventListener('click',interact);
+const keymap={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k in keymap){e.preventDefault();if(held!==keymap[k])pressDir(keymap[k])}else if(k===' '||k==='enter'){e.preventDefault();if(!e.repeat)interact()}});window.addEventListener('keyup',e=>{if(keymap[e.key.toLowerCase()])releaseDir()});window.addEventListener('blur',releaseDir);
+function loop(ts){let dt=ts-lastTime;lastTime=ts;if(held&&!dialog){repeatTimer+=dt;if(repeatTimer>170){move(held);repeatTimer=0}}requestAnimationFrame(loop)}
+draw();requestAnimationFrame(loop);
 })();
 </script>
-</body>
-</html>
+</body></html>
