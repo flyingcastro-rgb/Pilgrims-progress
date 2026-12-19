@@ -1,12 +1,13 @@
-# Pilgrim's Progress — Chapter 1
+# Pilgrim's Progress — City Expansion
 
-A mobile-friendly, top-down pixel-art RPG prototype inspired by John Bunyan's public-domain allegory.
+A self-contained, mobile-friendly browser RPG prototype. Open `index.html` in a browser or deploy the repository as a static site on Vercel.
 
-## Play
-- Open `index.html` in a modern browser.
-- Hold the directional pad to move.
-- Face a character or sign directly, then tap **TALK / ACT**.
-- Keyboard: WASD or arrow keys; Enter/Space to interact.
+## Publish an update
+Replace the existing repository `index.html` with this file, commit the change to `main`, and wait for Vercel to redeploy.
 
-## Deploy
-This is a static HTML game. In Vercel, import the GitHub repository with Framework Preset `Other`, no build command, and Output Directory `.`.
+## Current features
+- Expanded City of Destruction with a scrolling map, plaza, paths, gardens, six buildings, signs, and multiple townspeople.
+- Enterable market, inn, merchant house, tavern/arcade, town hall, and old chapel.
+- Conversations and Evangelist quest progression.
+- In-game coins, Lucky Reels slot-style mini-game, and High Road dice mini-game. All play uses fictional coins only; no real-money gambling.
+- Touch controls for iPhone and keyboard controls for desktop.
