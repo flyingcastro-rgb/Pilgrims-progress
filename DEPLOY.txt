@@ -1,6 +1,1 @@
-GITHUB / VERCEL UPDATE
-1. Open your Pilgrims-progress GitHub repository.
-2. Open index.html and choose the pencil/edit option, or use Add file > Upload files.
-3. Replace the old index.html with this new index.html at the repository root. Do not upload the ZIP itself.
-4. Commit the change to the main branch.
-5. Vercel automatically redeploys. Refresh the game URL after the deployment finishes.
+Replace the existing index.html in the GitHub repository with this index.html, commit to main, wait for Vercel's automatic deployment, then refresh the game in Safari. Do not upload the ZIP itself.
