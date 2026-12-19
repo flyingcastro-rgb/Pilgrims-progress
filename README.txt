@@ -1,21 +1,7 @@
-PILGRIM'S PROGRESS — PHASE 1: CITY OF DESTRUCTION
+PILGRIM'S PROGRESS — FIRE RED-INSPIRED MOBILE REBUILD
 
-This is a mobile-friendly browser game prototype.
+Upload this index.html to the root of your existing GitHub repository, replacing the previous index.html, then commit the change. Vercel will redeploy automatically.
 
-CONTROLS
-- Use the on-screen directional pad to walk.
-- Face a person, sign, or building entrance and tap INTERACT.
-- Tap MAP / INFO while inside a building to return to the street.
-- On a computer, use WASD or the arrow keys; Enter/Space interacts; Escape returns.
+This rebuild uses a 240x176 pixel-art game viewport, crisp nearest-neighbor scaling, a tile-based scrolling map, redesigned pixel sprites, and touch controls designed for iPhone. It retains the City of Destruction districts, buildings, townspeople, and family-home characters.
 
-PHASE 1 CONTENT
-- Large 64 x 48 tile city with distinct neighborhoods.
-- Market Square, Tavern Row, Residential Lane, Craftsman Row, Civic Quarter, Wealthy District, and Old Quarter.
-- Shops, inn, tavern, merchants' hall, chapel, library, family home, and other buildings with enterable interiors.
-- Townspeople with individual dialogue.
-- Jill, Beckett, Coleman, Campbell, and Noah live in the family home.
-
-This phase intentionally focuses on city exploration and atmosphere. The economy, dice and arcade games, quests, save system, and main story will be added in later phases.
-
-VERCEL / GITHUB
-Replace the existing repository's index.html with this index.html, commit the change, and wait for Vercel to redeploy.
+This is an original game inspired by classic Game Boy Advance-era RPG presentation; it does not use Pokémon artwork or assets.
