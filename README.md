@@ -1,17 +1,32 @@
-# Pilgrim's Progress — Mobile & Arcade Upgrade
+# Pilgrim's Progress — Market Square GBA source prototype
 
-This is a single-file browser game. It has no build step or external dependencies.
+**Target:** Game Boy Advance `.gba`  
+**Screen:** 240 × 160  
+**Controls:** D-pad moves; hold B to run; A interacts/advances dialogue; B closes dialogue.
 
-## Deploy on Vercel
-1. Replace the repository's existing `index.html` with this `index.html`.
-2. Commit the change to the `main` branch.
-3. Vercel automatically redeploys the static site.
-4. Refresh the game URL in Safari. If the old version remains, close the tab and reopen the URL.
+## Current source milestone
+- Market Square outdoor scene
+- Player movement and running
+- Three north-side buildings and two market stalls drawn in GBA graphics
+- NPC/vendor interaction
+- Dialogue sequence and a simple potion purchase/gold logic
 
-## Changes
-- Portrait-first iPhone layout with safe-area support and a larger playable viewport.
-- Larger mobile controls and more legible interface text.
-- Updated Lucky Reels arcade machine with a cabinet, reel windows, staggered animated spins, and win/loss feedback.
-- Fictional in-game coin payouts only; no real-money wagering.
+## Build status — important
+This is source code, **not a compiled or tested ROM**. The current workspace does not have the devkitARM cross-compiler installed. The project expects devkitPro's GBA Development (`gba-dev`) tools and libgba.
 
-The game remains a prototype and can be expanded further.
+## Build
+On a computer or compatible cloud build machine with devkitPro installed, open a terminal in this folder and run:
+
+    make
+
+The expected output is `pilgrims_progress_market_square.gba`.
+
+## Next
+This is deliberately a first vertical slice, not the finished city. Next milestones are:
+1. Proper tile/sprite artwork replacing the prototype shapes.
+2. Real building transitions and explorable interiors.
+3. Character-specific dialogue and response choices.
+4. Inventory/equipment and persistent save data.
+5. Quests, merchant relationships, and the rest of Market Square.
+
+The GBA ROM has no normal file system; art/audio assets must be compiled into the ROM. Butano's asset pipeline can convert and embed these assets as the project grows.
