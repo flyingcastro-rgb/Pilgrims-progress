@@ -1,17 +1,17 @@
-PILGRIM'S PROGRESS — NEW PROTOTYPE
+PILGRIM'S PROGRESS — ENCOUNTER REBUILD
 
-This prototype builds on the roaming-character version and adds an early playable preview of the systems we designed:
-- HUD for HP, DP, level, XP, and gold
-- B menu with dungeon, character sheet, and city gate options
-- Three dungeon floors with spiders, giants, and infernal minotaurs
-- Turn-based Attack / Defend / Items (potion) / Flee battle choices
-- Gold and XP rewards, leveling, and randomized rare equipment drops
-- Rare equipment can bind to the character and add a hidden burden tendency
-- The city gate is visibly drawn and its story lock is described in-game
+This is an updated mobile-first prototype based on the previous city build.
 
-This is a prototype, not the complete game. The dungeon is currently accessed through the B menu rather than a fully explorable underground map. The story gate event, shop inventory/economy, and complete burden consequences are still future development.
+What's changed:
+- Overhead city exploration remains the primary navigation view.
+- Speaking to a person opens a dedicated full-screen encounter scene.
+- Character name, dialogue, and large tap-friendly response choices are displayed in that scene.
+- Dungeon battles use a distinct dramatic color treatment and the same large touch choices.
+- The original city, family home, NPCs, and dungeon prototype content are retained.
 
-INSTALL:
-1. Extract this ZIP.
+To test:
+1. Unzip this folder.
 2. Replace the index.html in your GitHub repository with this index.html.
-3. Commit the change. Vercel should redeploy automatically.
+3. Commit the change. Vercel should redeploy automatically if the repository is connected.
+
+This is still a prototype: the encounter portraits are stylized in-code pixel-art placeholders, not final hand-painted sprite assets. It is not deployed to your Vercel project by this download.
