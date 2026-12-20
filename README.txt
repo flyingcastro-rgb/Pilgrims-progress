@@ -1,12 +1,17 @@
-PILGRIM'S PROGRESS — BUILDING INTERACTION UPDATE
+PILGRIM'S PROGRESS — NEW PROTOTYPE
 
-This update fixes doorway interaction and adds inspectable furnishings inside buildings.
+This prototype builds on the roaming-character version and adds an early playable preview of the systems we designed:
+- HUD for HP, DP, level, XP, and gold
+- B menu with dungeon, character sheet, and city gate options
+- Three dungeon floors with spiders, giants, and infernal minotaurs
+- Turn-based Attack / Defend / Items (potion) / Flee battle choices
+- Gold and XP rewards, leveling, and randomized rare equipment drops
+- Rare equipment can bind to the character and add a hidden burden tendency
+- The city gate is visibly drawn and its story lock is described in-game
 
-Controls:
-- D-pad: move
-- A: interact with people, doors, counters, shelves, and furnishings
-- B: exit a building
+This is a prototype, not the complete game. The dungeon is currently accessed through the B menu rather than a fully explorable underground map. The story gate event, shop inventory/economy, and complete burden consequences are still future development.
 
-Upload this index.html to the root of your existing GitHub repository, replacing the current index.html, then commit. Vercel will redeploy automatically.
-
-Tip: To enter a building, stand directly below its front door, face north (up), and press A. Inside, stand beside a person or furnishing, face it, and press A.
+INSTALL:
+1. Extract this ZIP.
+2. Replace the index.html in your GitHub repository with this index.html.
+3. Commit the change. Vercel should redeploy automatically.
