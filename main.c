@@ -37,7 +37,7 @@ static void load_game(void){
     px=data[3]; py=data[4]; district=data[5];
     player_hp=data[6]; gold=data[7]; potions=data[8];
     tough_defeated=data[9]; ledger_quest=data[10]; facing=data[11]; street_quest=data[12];
-    if(px<7||px>233||py<65||py>145||district>2||player_hp<1||player_hp>24||
+    if(px<7||px>233||py<65||py>145||district>3||player_hp<1||player_hp>24||
        gold>250||potions>99||tough_defeated>1||ledger_quest>3||facing>3||street_quest>2){
         px=120;py=112;district=0;player_hp=24;gold=12;potions=1;
         tough_defeated=0;ledger_quest=0;facing=0;street_quest=0;
@@ -114,6 +114,35 @@ static void portrait(int id){
     box(43,70,10,2,RGB(8,3,3));
 }
 static void world_scene(void){
+    if(district==3){
+        box(0,0,W,H,RGB(12,9,7));
+        box(7,7,226,146,RGB(23,18,13));
+        box(12,12,216,136,RGB(17,14,12));
+        box(12,12,216,5,RGB(29,22,15));
+        box(12,143,216,5,RGB(29,22,15));
+        box(18,18,54,34,RGB(11,17,20));
+        box(22,22,46,26,RGB(17,25,27));
+        box(24,24,42,2,RGB(28,27,21));
+        box(24,42,42,2,RGB(28,27,21));
+        box(22,22,2,26,RGB(28,27,21));
+        box(66,22,2,26,RGB(28,27,21));
+        box(18,60,67,31,RGB(12,8,6));
+        box(15,56,73,7,RGB(26,17,11));
+        box(22,66,59,20,RGB(20,13,9));
+        box(152,18,67,31,RGB(12,8,6));
+        box(149,14,73,7,RGB(26,17,11));
+        box(156,24,59,20,RGB(20,13,9));
+        box(158,70,55,28,RGB(12,8,6));
+        box(154,66,63,7,RGB(27,19,12));
+        box(164,76,43,16,RGB(20,13,9));
+        box(91,18,58,23,RGB(25,19,13));
+        box(96,22,48,15,RGB(13,10,8));
+        box(112,44,16,18,RGB(8,6,5));
+        box(108,42,24,4,RGB(28,22,14));
+        person(112,81,RGB(22,12,20));
+        player();
+        return;
+    }
     if(district==2){
         box(0,0,W,H,RGB(12,20,12));
         box(0,0,W,58,RGB(18,25,19));
@@ -259,6 +288,13 @@ static int near(int x,int y,int tx,int ty,int r){
     int dx=x-tx,dy=y-ty; return dx*dx+dy*dy<=r*r;
 }
 static int blocked(int x,int y){
+    if(district==3){
+        if(x>12&&x<88&&y>55&&y<96) return 1;
+        if(x>148&&x<223&&y>12&&y<53) return 1;
+        if(x>150&&x<220&&y>63&&y<103) return 1;
+        if(x>89&&x<151&&y>15&&y<42) return 1;
+        return 0;
+    }
     if(district==2){
         if(x>7&&x<79&&y>6&&y<63) return 1;
         if(x>161&&x<233&&y>6&&y<63) return 1;
@@ -294,7 +330,9 @@ static int facing_target(int tx,int ty){
     return 0;
 }
 static void interaction_hint(void){
-    if(district==2&&facing_target(120,105)){
+    if(district==3&&facing_target(120,81)){
+        panel(4,136,82,20); glyphline(11,143,"A: TALK");
+    }else if(district==2&&facing_target(120,105)){
         panel(4,136,82,20); glyphline(11,143,"A: TALK");
     }else if((!district&&(facing_target(70,100)||facing_target(178,102)))||
        (district==1&&(facing_target(70,116)||facing_target(178,116)))){
@@ -309,7 +347,7 @@ static void interaction_hint(void){
 }
 static void world_status(void){
     panel(124,4,112,17);
-    glyphline(130,10,district==2?"RESIDENTIAL":district==1?"MERCHANT ROW":"MARKET SQUARE");
+    glyphline(130,10,district==3?"JILLS HOME":district==2?"RESIDENTIAL":district==1?"MERCHANT ROW":"MARKET SQUARE");
     char status[28]="HP ";
     int n=player_hp, pos=3;
     if(n>=10) status[pos++]=(char)('0'+(n/10)%10);
@@ -431,6 +469,7 @@ int main(void){
             else if(district==1&&px<=8){district=0;px=228;py=112;}
             else if(district==1&&px>=232){district=2;px=12;py=112;}
             else if(district==2&&px<=8){district=1;px=228;py=112;}
+            else if(district==3&&py>=145&&px>96&&px<144){district=2;px=120;py=105;}
             if(moving) anim++;
             if(down&KEY_A){
                 if(!district&&facing_target(70,100)) start_talk(NPC_VENDOR);
@@ -441,6 +480,8 @@ int main(void){
                 else if(district&&facing_target(120,90)) start_talk(NPC_SIGN);
                 else if(district==1&&facing_target(120,118)) start_talk(NPC_CLERK);
                 else if(district==2&&facing_target(120,105)) start_talk(NPC_JILL);
+                else if(district==2&&facing_target(120,96)){district=3;px=120;py=130;}
+                else if(district==3&&facing_target(120,81)) start_talk(NPC_JILL);
             }
         }
         if(down || (anim && (anim&7)==0)) save_game();
