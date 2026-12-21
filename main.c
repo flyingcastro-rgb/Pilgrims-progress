@@ -209,9 +209,9 @@ int main(void){
             if(!blocked(nx,ny)){px=nx;py=ny;}
             if(moving) anim++;
             if(down&KEY_A){
-                if(facing_target(37,91)) start_talk(NPC_VENDOR);
-                else if(facing_target(205,91)) start_talk(NPC_TOWNSMAN);
-                else if(facing_target(120,112)) start_talk(NPC_SIGN);
+                if(facing_target(70,100)) start_talk(NPC_VENDOR);
+                else if(facing_target(178,102)) start_talk(NPC_TOWNSMAN);
+                else if(facing_target(120,80)) start_talk(NPC_SIGN);
             }
         }
         if(battle) battle_scene(); else if(talk) conversation_scene(); else world_scene();
