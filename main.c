@@ -9,7 +9,7 @@
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
 static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0, street_quest=0;
 
-enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK, NPC_JILL };
+enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK, NPC_JILL, NPC_BED };
 
 /* Cartridge SRAM save slot. The checksum rejects uninitialized or damaged data. */
 #define SAVE_BASE 0x0E000000
@@ -208,7 +208,7 @@ static void world_scene(void){
 static void conversation_scene(void){
     box(0,0,W,H,RGB(5,8,14));
     box(0,0,W,25,RGB(12,17,27));
-    glyphline(10,9,speaker==NPC_VENDOR?"MARKET VENDOR":speaker==NPC_TOWNSMAN?"CITY RESIDENT":speaker==NPC_CLERK?"LEDGER CLERK":speaker==NPC_JILL?"JILLS HOME":"MARKET SQUARE");
+    glyphline(10,9,speaker==NPC_VENDOR?"MARKET VENDOR":speaker==NPC_TOWNSMAN?"CITY RESIDENT":speaker==NPC_CLERK?"LEDGER CLERK":speaker==NPC_JILL?"JILLS HOME":speaker==NPC_BED?"FAMILY BEDROOM":"MARKET SQUARE");
     portrait(speaker);
     panel(88,34,140,74);
     if(speaker==NPC_VENDOR){
@@ -228,6 +228,10 @@ static void conversation_scene(void){
     }else if(speaker==NPC_JILL){
         if(page==0){glyphline(96,46,"THE CHILDREN ASK FOR YOU.");glyphline(96,60,"THEY MISS YOUR COMPANY.");glyphline(96,82,"PRESS A TO CONTINUE.");}
         else{glyphline(96,48,"WILL YOU BE HOME TONIGHT?");glyphline(96,66,"WE WILL KEEP THE LAMP LIT.");glyphline(96,88,"PRESS A TO CLOSE.");}
+    }else if(speaker==NPC_BED){
+        glyphline(96,48,"YOU REST IN YOUR OWN HOME.");
+        glyphline(96,64,"YOUR STRENGTH IS RESTORED.");
+        glyphline(96,88,"PRESS A TO CONTINUE.");
     }else{
         if(page==0){glyphline(96,48,"MARKET SQUARE");glyphline(96,64,"THE HEART OF THE CITY.");glyphline(96,88,"PRESS A TO READ.");}
         else{glyphline(96,48,"MERCHANTS GATHER HERE.");glyphline(96,64,"WATCH YOUR PURSE.");glyphline(96,88,"PRESS A TO CLOSE.");}
@@ -329,7 +333,9 @@ static int facing_target(int tx,int ty){
     return 0;
 }
 static void interaction_hint(void){
-    if(district==3&&facing_target(120,81)){
+    if(district==3&&facing_target(50,70)){
+        panel(4,136,82,20); glyphline(11,143,"A: REST");
+    }else if(district==3&&facing_target(120,81)){
         panel(4,136,82,20); glyphline(11,143,"A: TALK");
     }else if((!district&&(facing_target(70,100)||facing_target(178,102)))||
        (district==1&&(facing_target(70,116)||facing_target(178,116)))){
@@ -478,6 +484,7 @@ int main(void){
                 else if(district==1&&facing_target(120,118)) start_talk(NPC_CLERK);
                 else if(district==2&&facing_target(120,96)){district=3;px=120;py=130;}
                 else if(district==2&&facing_target(120,105)) start_talk(NPC_JILL);
+                else if(district==3&&facing_target(50,70)){player_hp=24;start_talk(NPC_BED);save_game();}
                 else if(district==3&&facing_target(120,81)) start_talk(NPC_JILL);
             }
         }
