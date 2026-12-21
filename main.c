@@ -10,6 +10,40 @@ static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice
 static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0;
 
 enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK };
+
+/* Cartridge SRAM save slot. The checksum rejects uninitialized or damaged data. */
+#define SAVE_BASE 0x0E000000
+#define SAVE_MAGIC 0x50494C47
+static void save_game(void){
+    volatile u8 *sram=(volatile u8*)SAVE_BASE;
+    u8 data[16];
+    data[0]='P'; data[1]='P'; data[2]=1;
+    data[3]=(u8)px; data[4]=(u8)py; data[5]=(u8)district;
+    data[6]=(u8)player_hp; data[7]=(u8)gold; data[8]=(u8)potions;
+    data[9]=(u8)tough_defeated; data[10]=(u8)ledger_quest;
+    data[11]=(u8)facing; data[12]=0; data[13]=0; data[14]=0;
+    u8 sum=0x5A;
+    for(int i=0;i<15;i++) sum=(u8)((sum<<1)|(sum>>7)),sum=(u8)(sum+data[i]);
+    data[15]=sum;
+    for(int i=0;i<16;i++) sram[i]=data[i];
+}
+static void load_game(void){
+    volatile u8 *sram=(volatile u8*)SAVE_BASE;
+    u8 data[16],sum=0x5A;
+    for(int i=0;i<16;i++) data[i]=sram[i];
+    if(data[0]!='P'||data[1]!='P'||data[2]!=1) return;
+    for(int i=0;i<15;i++) sum=(u8)((sum<<1)|(sum>>7)),sum=(u8)(sum+data[i]);
+    if(sum!=data[15]) return;
+    px=data[3]; py=data[4]; district=data[5];
+    player_hp=data[6]; gold=data[7]; potions=data[8];
+    tough_defeated=data[9]; ledger_quest=data[10]; facing=data[11];
+    if(px<7||px>233||py<65||py>145||district>1||player_hp<1||player_hp>24||
+       gold>250||potions>99||tough_defeated>1||ledger_quest>3||facing>3){
+        px=120;py=112;district=0;player_hp=24;gold=12;potions=1;
+        tough_defeated=0;ledger_quest=0;facing=0;
+    }
+}
+
 static void box(int x,int y,int w,int h,u16 c){
     for(int yy=y;yy<y+h;yy++) for(int xx=x;xx<x+w;xx++)
         if(xx>=0&&xx<W&&yy>=0&&yy<H) PIX(xx,yy,c);
@@ -305,7 +339,7 @@ static void battle_input(u16 down){
     }
 }
 int main(void){
-    irqInit(); irqEnable(IRQ_VBLANK); SetMode(MODE_3|BG2_ENABLE);
+    irqInit(); irqEnable(IRQ_VBLANK); SetMode(MODE_3|BG2_ENABLE); load_game();
     while(1){
         VBlankIntrWait(); scanKeys();
         u16 down=keysDown(), held=keysHeld();
@@ -351,6 +385,7 @@ int main(void){
                 else if(district&&facing_target(120,118)) start_talk(NPC_CLERK);
             }
         }
+        if(down || (anim && (anim&7)==0)) save_game();
         if(journal) journal_scene(); else if(battle) battle_scene(); else if(talk) conversation_scene(); else { world_scene(); world_status(); interaction_hint(); }
     }
 }
