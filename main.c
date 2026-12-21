@@ -7,7 +7,7 @@
 #define PIX(x,y,c) ((u16*)VRAM)[(y)*W+(x)]=(c)
 
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
-static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0;
+static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0;
 
 enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK };
 
@@ -219,6 +219,18 @@ static void journal_scene(void){
     panel(8,132,224,24);
     glyphline(17,141,"SELECT OR B: CLOSE");
 }
+static void pause_scene(void){
+    box(0,0,W,H,RGB(5,8,14));
+    box(0,0,W,28,RGB(15,20,29));
+    glyphline(12,10,"PAUSED");
+    panel(24,38,192,82);
+    glyphline(39,48,"CITY OF DESTRUCTION");
+    glyphline(48,67,pause_choice==0?"> RESUME":"  RESUME");
+    glyphline(48,82,pause_choice==1?"> QUEST JOURNAL":"  QUEST JOURNAL");
+    glyphline(48,97,pause_choice==2?"> SAVE AND RESUME":"  SAVE AND RESUME");
+    panel(24,130,192,24);
+    glyphline(34,139,"UP DOWN SELECT  A: OK");
+}
 static int near(int x,int y,int tx,int ty,int r){
     int dx=x-tx,dy=y-ty; return dx*dx+dy*dy<=r*r;
 }
@@ -343,8 +355,18 @@ int main(void){
     while(1){
         VBlankIntrWait(); scanKeys();
         u16 down=keysDown(), held=keysHeld();
+        if(!talk&&!battle&&!journal&&!pause_menu&&(down&KEY_START)) pause_menu=1;
         if(!talk&&!battle&&(down&KEY_SELECT)) journal=1;
-        if(journal){
+        if(pause_menu){
+            if(down&KEY_B) pause_menu=0;
+            else if(down&KEY_UP) pause_choice=(pause_choice+2)%3;
+            else if(down&KEY_DOWN) pause_choice=(pause_choice+1)%3;
+            else if(down&KEY_A){
+                if(pause_choice==0) pause_menu=0;
+                else if(pause_choice==1){pause_menu=0;journal=1;}
+                else{save_game();pause_menu=0;}
+            }
+        }else if(journal){
             if(down&(KEY_B|KEY_SELECT)) journal=0;
         }else if(talk){
             if(down&KEY_B) talk=0;
@@ -386,6 +408,6 @@ int main(void){
             }
         }
         if(down || (anim && (anim&7)==0)) save_game();
-        if(journal) journal_scene(); else if(battle) battle_scene(); else if(talk) conversation_scene(); else { world_scene(); world_status(); interaction_hint(); }
+        if(pause_menu) pause_scene(); else if(journal) journal_scene(); else if(battle) battle_scene(); else if(talk) conversation_scene(); else { world_scene(); world_status(); interaction_hint(); }
     }
 }
