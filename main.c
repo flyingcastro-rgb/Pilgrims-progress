@@ -331,8 +331,6 @@ static int facing_target(int tx,int ty){
 static void interaction_hint(void){
     if(district==3&&facing_target(120,81)){
         panel(4,136,82,20); glyphline(11,143,"A: TALK");
-    }else if(district==2&&facing_target(120,105)){
-        panel(4,136,82,20); glyphline(11,143,"A: TALK");
     }else if((!district&&(facing_target(70,100)||facing_target(178,102)))||
        (district==1&&(facing_target(70,116)||facing_target(178,116)))){
         panel(4,136,82,20);
