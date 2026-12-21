@@ -1,16 +1,17 @@
-# devkitPro / devkitARM + libgba
+# Native Game Boy Advance build using devkitPro / devkitARM + libgba.
+# main.c currently lives in the repository root.
 ifeq ($(strip $(DEVKITPRO)),)
-$(error "Please set DEVKITPRO in your environment. See devkitPro installation instructions.")
+$(error "Please set DEVKITPRO to your devkitPro installation.")
 endif
 ifeq ($(strip $(DEVKITARM)),)
-$(error "Please set DEVKITARM in your environment.")
+$(error "Please set DEVKITARM to your devkitARM installation.")
 endif
 
 TARGET := pilgrims_progress_market_square
-SOURCES := source
+SOURCES := .
 CFILES := $(notdir $(wildcard $(SOURCES)/*.c))
 OFILES := $(CFILES:.c=.o)
-export VPATH := $(CURDIR)/$(SOURCES)
+export VPATH := $(CURDIR)
 
 CC := $(DEVKITARM)/bin/arm-none-eabi-gcc
 OBJCOPY := $(DEVKITARM)/bin/arm-none-eabi-objcopy
