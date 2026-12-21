@@ -7,7 +7,7 @@
 #define PIX(x,y,c) ((u16*)VRAM)[(y)*W+(x)]=(c)
 
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
-static int gold=12, potions=1, last_purchase=0, anim=0;
+static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0;
 
 enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN };
 static void box(int x,int y,int w,int h,u16 c){
@@ -108,7 +108,10 @@ static void conversation_scene(void){
         if(page==0){glyphline(96,46,"GOOD DAY, TRAVELER.");glyphline(96,60,"POTIONS ARE 8 GOLD.");glyphline(96,82,"A: BUY  B: LEAVE");}
         else if(page==1){glyphline(96,48,last_purchase?"HERE IS YOUR POTION.":"YOU NEED MORE GOLD.");glyphline(96,66,"TAKE CARE OUT THERE.");glyphline(96,88,"PRESS A TO CLOSE.");}
     }else if(speaker==NPC_TOWNSMAN){
-        if(page==0){glyphline(96,46,"BUSY DAY, ISNT IT?");glyphline(96,60,"THIS CITY NEVER SLEEPS.");glyphline(96,82,"PRESS A TO CONTINUE.");}
+        if(tough_defeated){
+            if(page==0){glyphline(96,46,"I HAVE HAD ENOUGH.");glyphline(96,60,"LEAVE ME IN PEACE.");glyphline(96,82,"PRESS A TO CLOSE.");}
+            else{glyphline(96,48,"THE STREET IS QUIETER.");glyphline(96,66,"YOU MAY MOVE ON.");glyphline(96,88,"PRESS A TO CLOSE.");}
+        }else if(page==0){glyphline(96,46,"BUSY DAY, ISNT IT?");glyphline(96,60,"THIS CITY NEVER SLEEPS.");glyphline(96,82,"PRESS A TO CONTINUE.");}
         else{glyphline(96,48,"HAND OVER YOUR GOLD.");glyphline(96,66,"I WILL TAKE IT BY FORCE.");glyphline(96,88,"PRESS A TO FIGHT.");}
     }else{
         glyphline(96,48,"MARKET SQUARE");glyphline(96,64,"THE HEART OF THE CITY.");glyphline(96,88,"PRESS A TO CLOSE.");
@@ -179,7 +182,7 @@ static void start_battle(void){battle=1;choice=0;enemy_hp=18;battle_msg=0;}
 static void battle_input(u16 down){
     if(battle_msg){
         if(down&KEY_A){
-            if(battle_msg==3){gold+=5;player_hp=24;battle=0;talk=0;}
+            if(battle_msg==3){gold+=5;player_hp=24;tough_defeated=1;battle=0;talk=0;}
             else if(battle_msg==4){battle=0;talk=0;}
             else if(battle_msg==5){player_hp=12;battle=0;talk=0;}
             else if(battle_msg==1||battle_msg==6){
@@ -214,7 +217,7 @@ int main(void){
         if(talk){
             if(down&KEY_B) talk=0;
             else if(down&KEY_A){
-                if(speaker==NPC_TOWNSMAN&&page==1){talk=0;start_battle();}
+                if(speaker==NPC_TOWNSMAN&&page==1&&!tough_defeated){talk=0;start_battle();}
                 else if(speaker==NPC_VENDOR&&page==0){
                     if(gold>=8){gold-=8;potions++;last_purchase=1;}
                     page=1;
