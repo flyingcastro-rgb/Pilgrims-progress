@@ -171,15 +171,40 @@ static void battle_scene(void){
     else if(battle_msg==3){glyphline(12,128,"YOU WIN THE ENCOUNTER!");glyphline(12,142,"PRESS A TO CONTINUE.");}
     else if(battle_msg==4){glyphline(12,128,"YOU ESCAPE THE FIGHT.");glyphline(12,142,"PRESS A TO CONTINUE.");}
     else if(battle_msg==5){glyphline(12,128,"YOU ARE WORN OUT.");glyphline(12,142,"PRESS A TO RETURN.");}
+    else if(battle_msg==6){glyphline(12,128,"YOU USE A POTION.");glyphline(12,142,"PRESS A TO CONTINUE.");}
+    else if(battle_msg==7){glyphline(12,128,"YOU HAVE NO POTIONS.");glyphline(12,142,"PRESS A TO RETURN.");}
     if(battle_msg==0){glyphline(12,108,choice==0?"> FIGHT":"  FIGHT");glyphline(83,108,choice==1?"> ITEM":"  ITEM");glyphline(158,108,choice==2?"> RUN":"  RUN");}
 }
 static void start_battle(void){battle=1;choice=0;enemy_hp=18;battle_msg=0;}
 static void battle_input(u16 down){
-    if(battle_msg){if(down&KEY_A){if(battle_msg==3){gold+=5;player_hp=24;battle=0;talk=0;}else if(battle_msg==4){battle=0;talk=0;}else if(battle_msg==5){player_hp=12;battle=0;talk=0;}else battle_msg=0;}return;}
-    if(down&KEY_LEFT){choice=(choice+2)%3;return;} if(down&KEY_RIGHT){choice=(choice+1)%3;return;}
+    if(battle_msg){
+        if(down&KEY_A){
+            if(battle_msg==3){gold+=5;player_hp=24;battle=0;talk=0;}
+            else if(battle_msg==4){battle=0;talk=0;}
+            else if(battle_msg==5){player_hp=12;battle=0;talk=0;}
+            else if(battle_msg==1||battle_msg==6){
+                player_hp-=4;
+                if(player_hp<=0) battle_msg=5;
+                else battle_msg=2;
+            }else if(battle_msg==2||battle_msg==7) battle_msg=0;
+        }
+        return;
+    }
+    if(down&KEY_LEFT){choice=(choice+2)%3;return;}
+    if(down&KEY_RIGHT){choice=(choice+1)%3;return;}
     if(down&KEY_B){battle_msg=4;return;}
-    if(down&KEY_A){if(choice==0){enemy_hp-=6;if(enemy_hp<=0){battle_msg=3;return;}battle_msg=1;player_hp-=4;if(player_hp<=0)battle_msg=5;}
-        else if(choice==1){if(potions>0&&player_hp<24){potions--;player_hp+=10;if(player_hp>24)player_hp=24;player_hp-=3;battle_msg=2;}else battle_msg=1;}else battle_msg=4;}
+    if(down&KEY_A){
+        if(choice==0){
+            enemy_hp-=6;
+            if(enemy_hp<=0){battle_msg=3;return;}
+            battle_msg=1;
+        }else if(choice==1){
+            if(potions>0&&player_hp<24){
+                potions--;player_hp+=10;if(player_hp>24)player_hp=24;
+                battle_msg=6;
+            }else battle_msg=7;
+        }else battle_msg=4;
+    }
 }
 int main(void){
     irqInit(); irqEnable(IRQ_VBLANK); SetMode(MODE_3|BG2_ENABLE);
