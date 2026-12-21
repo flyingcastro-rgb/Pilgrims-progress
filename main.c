@@ -9,7 +9,7 @@
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
 static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0, street_quest=0;
 
-enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK };
+enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK, NPC_JILL };
 
 /* Cartridge SRAM save slot. The checksum rejects uninitialized or damaged data. */
 #define SAVE_BASE 0x0E000000
@@ -37,7 +37,7 @@ static void load_game(void){
     px=data[3]; py=data[4]; district=data[5];
     player_hp=data[6]; gold=data[7]; potions=data[8];
     tough_defeated=data[9]; ledger_quest=data[10]; facing=data[11]; street_quest=data[12];
-    if(px<7||px>233||py<65||py>145||district>1||player_hp<1||player_hp>24||
+    if(px<7||px>233||py<65||py>145||district>2||player_hp<1||player_hp>24||
        gold>250||potions>99||tough_defeated>1||ledger_quest>3||facing>3||street_quest>2){
         px=120;py=112;district=0;player_hp=24;gold=12;potions=1;
         tough_defeated=0;ledger_quest=0;facing=0;street_quest=0;
@@ -102,8 +102,8 @@ static void panel(int x,int y,int w,int h){
     box(x,y,2,h,RGB(31,31,31)); box(x+w-2,y,2,h,RGB(31,31,31));
 }
 static void portrait(int id){
-    u16 coat=(id==NPC_VENDOR)?RGB(9,13,25):RGB(22,9,7);
-    u16 hair=(id==NPC_VENDOR)?RGB(15,8,4):RGB(27,18,8);
+    u16 coat=(id==NPC_VENDOR)?RGB(9,13,25):(id==NPC_JILL?RGB(22,12,20):RGB(22,9,7));
+    u16 hair=(id==NPC_VENDOR)?RGB(15,8,4):(id==NPC_JILL?RGB(22,13,7):RGB(27,18,8));
     box(14,35,66,73,RGB(8,10,16));
     box(18,39,58,65,RGB(17,19,22));
     box(35,48,26,29,hair);
@@ -114,7 +114,31 @@ static void portrait(int id){
     box(43,70,10,2,RGB(8,3,3));
 }
 static void world_scene(void){
-    if(district){
+    if(district==2){
+        box(0,0,W,H,RGB(12,20,12));
+        box(0,0,W,58,RGB(18,25,19));
+        box(0,58,W,102,RGB(20,24,15));
+        for(int y=61;y<160;y+=12) for(int x=(y%2?4:12);x<240;x+=20) box(x,y,3,2,RGB(12,17,9));
+        building(10,8,66,52,RGB(22,18,15),RGB(10,17,12));
+        building(164,8,66,52,RGB(24,18,15),RGB(12,14,19));
+        box(83,25,74,75,RGB(13,18,12));
+        box(78,20,84,10,RGB(8,14,9));
+        box(88,30,64,62,RGB(23,18,14));
+        box(96,38,48,47,RGB(19,15,12));
+        box(108,60,24,32,RGB(13,9,7));
+        box(91,34,58,4,RGB(28,23,17));
+        box(86,96,68,3,RGB(27,24,16));
+        box(18,109,52,3,RGB(25,22,15)); box(170,109,52,3,RGB(25,22,15));
+        tree(4,75); tree(219,75);
+        box(104,111,32,15,RGB(11,15,9));
+        box(108,114,24,9,RGB(17,22,13));
+        person(88,108,RGB(13,16,24));
+        person(151,108,RGB(18,13,8));
+        person(120,105,RGB(22,12,20));
+        player();
+        return;
+    }
+    if(district==1){
         box(0,0,W,H,RGB(13,18,12));
         box(0,0,W,58,RGB(18,20,22));
         box(0,58,W,102,RGB(24,21,16));
@@ -156,7 +180,7 @@ static void world_scene(void){
 static void conversation_scene(void){
     box(0,0,W,H,RGB(5,8,14));
     box(0,0,W,25,RGB(12,17,27));
-    glyphline(10,9,speaker==NPC_VENDOR?"MARKET VENDOR":speaker==NPC_TOWNSMAN?"CITY RESIDENT":speaker==NPC_CLERK?"LEDGER CLERK":"MARKET SQUARE");
+    glyphline(10,9,speaker==NPC_VENDOR?"MARKET VENDOR":speaker==NPC_TOWNSMAN?"CITY RESIDENT":speaker==NPC_CLERK?"LEDGER CLERK":speaker==NPC_JILL?"JILLS HOME":"MARKET SQUARE");
     portrait(speaker);
     panel(88,34,140,74);
     if(speaker==NPC_VENDOR){
@@ -173,6 +197,9 @@ static void conversation_scene(void){
         else if(ledger_quest==1){glyphline(96,46,"DID YOU FIND THE LEDGER?");glyphline(96,60,"THE STALLKEEPER HAD IT.");glyphline(96,82,"A: CLOSE.");}
         else if(ledger_quest==2){glyphline(96,46,"YOU FOUND MY LEDGER!");glyphline(96,60,"PLEASE TAKE 10 GOLD.");glyphline(96,82,"A: CLAIM REWARD.");}
         else{glyphline(96,46,"THANK YOU FOR YOUR HELP.");glyphline(96,60,"MY BOOKS ARE IN ORDER.");glyphline(96,82,"A: CLOSE.");}
+    }else if(speaker==NPC_JILL){
+        if(page==0){glyphline(96,46,"THE CHILDREN ASK FOR YOU.");glyphline(96,60,"THEY MISS YOUR COMPANY.");glyphline(96,82,"PRESS A TO CONTINUE.");}
+        else{glyphline(96,48,"WILL YOU BE HOME TONIGHT?");glyphline(96,66,"WE WILL KEEP THE LAMP LIT.");glyphline(96,88,"PRESS A TO CLOSE.");}
     }else{
         if(page==0){glyphline(96,48,"MARKET SQUARE");glyphline(96,64,"THE HEART OF THE CITY.");glyphline(96,88,"PRESS A TO READ.");}
         else{glyphline(96,48,"MERCHANTS GATHER HERE.");glyphline(96,64,"WATCH YOUR PURSE.");glyphline(96,88,"PRESS A TO CLOSE.");}
@@ -260,8 +287,10 @@ static int facing_target(int tx,int ty){
     return 0;
 }
 static void interaction_hint(void){
-    if((!district&&(facing_target(70,100)||facing_target(178,102)))||
-       (district&&(facing_target(70,116)||facing_target(178,116)))){
+    if(district==2&&facing_target(120,105)){
+        panel(4,136,82,20); glyphline(11,143,"A: TALK");
+    }else if((!district&&(facing_target(70,100)||facing_target(178,102)))||
+       (district==1&&(facing_target(70,116)||facing_target(178,116)))){
         panel(4,136,82,20);
         glyphline(11,143,"A: TALK");
     }else if(district&&facing_target(120,118)){
@@ -273,7 +302,7 @@ static void interaction_hint(void){
 }
 static void world_status(void){
     panel(124,4,112,17);
-    glyphline(130,10,district?"MERCHANT ROW":"MARKET SQUARE");
+    glyphline(130,10,district==2?"RESIDENTIAL":district==1?"MERCHANT ROW":"MARKET SQUARE");
     char status[28]="HP ";
     int n=player_hp, pos=3;
     if(n>=10) status[pos++]=(char)('0'+(n/10)%10);
@@ -391,8 +420,10 @@ int main(void){
             if(held&KEY_RIGHT){nx+=speed;facing=3;moving=1;}
             if(nx<7)nx=7;if(nx>233)nx=233;if(ny<65)ny=65;if(ny>145)ny=145;
             if(!blocked(nx,ny)){px=nx;py=ny;}
-            if(!district&&px>=232){district=1;px=12;py=112;}
-            else if(district&&px<=8){district=0;px=228;py=112;}
+            if(district==0&&px>=232){district=1;px=12;py=112;}
+            else if(district==1&&px<=8){district=0;px=228;py=112;}
+            else if(district==1&&px>=232){district=2;px=12;py=112;}
+            else if(district==2&&px<=8){district=1;px=228;py=112;}
             if(moving) anim++;
             if(down&KEY_A){
                 if(!district&&facing_target(70,100)) start_talk(NPC_VENDOR);
@@ -401,7 +432,8 @@ int main(void){
                 else if(district&&facing_target(70,116)) start_talk(NPC_VENDOR);
                 else if(district&&facing_target(178,116)) start_talk(NPC_TOWNSMAN);
                 else if(district&&facing_target(120,90)) start_talk(NPC_SIGN);
-                else if(district&&facing_target(120,118)) start_talk(NPC_CLERK);
+                else if(district==1&&facing_target(120,118)) start_talk(NPC_CLERK);
+                else if(district==2&&facing_target(120,105)) start_talk(NPC_JILL);
             }
         }
         if(down || (anim && (anim&7)==0)) save_game();
