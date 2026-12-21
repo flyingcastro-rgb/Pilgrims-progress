@@ -7,7 +7,7 @@
 #define PIX(x,y,c) ((u16*)VRAM)[(y)*W+(x)]=(c)
 
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0;
-static int gold=12, potions=1, last_purchase=0;
+static int gold=12, potions=1, last_purchase=0, anim=0;
 
 enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN };
 static void box(int x,int y,int w,int h,u16 c){
@@ -32,10 +32,12 @@ static void person(int x,int y,u16 clothes){
     box(x+3,y+18,3,5,RGB(17,9,4)); box(x+8,y+18,3,5,RGB(17,9,4));
 }
 static void player(void){
+    int stride=(anim&8)?1:0;
     box(px-5,py-8,10,8,RGB(16,9,4));
     box(px-4,py-9,8,7,RGB(27,18,12));
     box(px-5,py-2,10,9,RGB(16,12,8));
-    box(px-4,py+7,3,5,RGB(17,9,4)); box(px+1,py+7,3,5,RGB(17,9,4));
+    box(px-4-stride,py+7,3,5,RGB(17,9,4));
+    box(px+1+stride,py+7,3,5,RGB(17,9,4));
     if(facing==0) box(px-1,py-6,2,2,RGB(1,1,1));
     if(facing==1) box(px-1,py-9,2,2,RGB(1,1,1));
     if(facing==2) box(px-4,py-6,2,2,RGB(1,1,1));
@@ -113,13 +115,39 @@ static void conversation_scene(void){
     glyphline(12,125,"A: NEXT");
     if(speaker==NPC_VENDOR&&page==0) glyphline(12,140,"B: LEAVE");
     else glyphline(12,140,"B: CLOSE");
-    glyphline(174,125,"GOLD");
-    /* Small numeric status indicators. */
-    if(gold>=10) { box(207,126,7,5,RGB(31,24,5)); box(216,126,7,5,RGB(31,24,5)); }
-    else { box(216,126,7,5,RGB(31,24,5)); }
+    char status[24]="GOLD ";
+    int n=gold, pos=5;
+    if(n>=100) status[pos++]=(char)('0'+(n/100)%10);
+    if(n>=10) status[pos++]=(char)('0'+(n/10)%10);
+    status[pos++]=(char)('0'+n%10); status[pos]=0;
+    glyphline(174,125,status);
+    char bag[20]="POTIONS ";
+    n=potions; pos=8;
+    if(n>=10) bag[pos++]=(char)('0'+(n/10)%10);
+    bag[pos++]=(char)('0'+n%10); bag[pos]=0;
+    glyphline(174,140,bag);
 }
 static int near(int x,int y,int tx,int ty,int r){
     int dx=x-tx,dy=y-ty; return dx*dx+dy*dy<=r*r;
+}
+static int blocked(int x,int y){
+    if(x>9&&x<77&&y>12&&y<62) return 1;
+    if(x>85&&x<155&&y>7&&y<62) return 1;
+    if(x>163&&x<232&&y>12&&y<62) return 1;
+    if(x>5&&x<58&&y>70&&y<101) return 1;
+    if(x>177&&x<230&&y>70&&y<101) return 1;
+    if(near(x,y,10,43,10)||near(x,y,232,43,10)) return 1;
+    if(near(x,y,11,128,10)||near(x,y,228,128,10)) return 1;
+    return 0;
+}
+static int facing_target(int tx,int ty){
+    int dx=tx-px,dy=ty-py;
+    if(dx*dx+dy*dy>30*30) return 0;
+    if(facing==0 && dy>0 && abs(dx)<19) return 1;
+    if(facing==1 && dy<0 && abs(dx)<19) return 1;
+    if(facing==2 && dx<0 && abs(dy)<19) return 1;
+    if(facing==3 && dx>0 && abs(dy)<19) return 1;
+    return 0;
 }
 static void start_talk(int who){ talk=1; speaker=who; page=0; last_purchase=0; }
 int main(void){
@@ -138,15 +166,18 @@ int main(void){
             }
         }else{
             int speed=(held&KEY_B)?2:1;
-            if(held&KEY_UP){py-=speed;facing=1;}
-            if(held&KEY_DOWN){py+=speed;facing=0;}
-            if(held&KEY_LEFT){px-=speed;facing=2;}
-            if(held&KEY_RIGHT){px+=speed;facing=3;}
-            if(px<7)px=7;if(px>233)px=233;if(py<65)py=65;if(py>145)py=145;
+            int nx=px, ny=py, moving=0;
+            if(held&KEY_UP){ny-=speed;facing=1;moving=1;}
+            if(held&KEY_DOWN){ny+=speed;facing=0;moving=1;}
+            if(held&KEY_LEFT){nx-=speed;facing=2;moving=1;}
+            if(held&KEY_RIGHT){nx+=speed;facing=3;moving=1;}
+            if(nx<7)nx=7;if(nx>233)nx=233;if(ny<65)ny=65;if(ny>145)ny=145;
+            if(!blocked(nx,ny)){px=nx;py=ny;}
+            if(moving) anim++;
             if(down&KEY_A){
-                if(near(px,py,37,91,24)) start_talk(NPC_VENDOR);
-                else if(near(px,py,205,91,24)) start_talk(NPC_TOWNSMAN);
-                else if(near(px,py,120,112,24)) start_talk(NPC_SIGN);
+                if(facing_target(37,91)) start_talk(NPC_VENDOR);
+                else if(facing_target(205,91)) start_talk(NPC_TOWNSMAN);
+                else if(facing_target(120,112)) start_talk(NPC_SIGN);
             }
         }
         if(talk) conversation_scene(); else world_scene();
