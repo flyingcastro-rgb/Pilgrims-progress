@@ -199,23 +199,20 @@ static void journal_scene(void){
     glyphline(12,10,"QUEST JOURNAL");
     panel(8,35,224,91);
     glyphline(18,45,"CITY OF DESTRUCTION");
-    glyphline(18,59,"MERCHANT ROW");
+    glyphline(18,61,"LOST MERCHANT LEDGER");
     if(ledger_quest==0){
-        glyphline(18,76,"NO QUEST ACCEPTED.");
-        glyphline(18,91,"FIND THE LEDGER CLERK.");
+        glyphline(18,75,"NOT ACCEPTED - FIND THE CLERK.");
     }else if(ledger_quest==1){
-        glyphline(18,76,"LOST MERCHANT LEDGER");
-        glyphline(18,91,"ASK THE STALLKEEPER.");
-        glyphline(18,105,"RETURN TO THE CLERK.");
+        glyphline(18,75,"ASK THE STALLKEEPER.");
     }else if(ledger_quest==2){
-        glyphline(18,76,"LOST MERCHANT LEDGER");
-        glyphline(18,91,"RETURN THE LEDGER");
-        glyphline(18,105,"TO THE LEDGER CLERK.");
+        glyphline(18,75,"RETURN TO THE LEDGER CLERK.");
     }else{
-        glyphline(18,76,"LOST MERCHANT LEDGER");
-        glyphline(18,91,"QUEST COMPLETE.");
-        glyphline(18,105,"REWARD: 10 GOLD.");
+        glyphline(18,75,"COMPLETE - REWARD: 10 GOLD.");
     }
+    glyphline(18,94,"STREET CHALLENGE");
+    if(street_quest==0) glyphline(18,109,"NOT FACED.");
+    else if(street_quest==1) glyphline(18,109,"IN PROGRESS.");
+    else glyphline(18,109,"COMPLETE - REWARD: 5 GOLD.");
     panel(8,132,224,24);
     glyphline(17,141,"SELECT OR B: CLOSE");
 }
