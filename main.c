@@ -154,6 +154,15 @@ static int facing_target(int tx,int ty){
     if(facing==3 && dx>0 && abs(dy)<19) return 1;
     return 0;
 }
+static void interaction_hint(void){
+    if(facing_target(70,100)||facing_target(178,102)){
+        panel(4,136,82,20);
+        glyphline(11,143,"A: TALK");
+    }else if(facing_target(120,80)){
+        panel(4,136,82,20);
+        glyphline(11,143,"A: READ");
+    }
+}
 static void start_talk(int who){ talk=1; speaker=who; page=0; last_purchase=0; }
 static void battle_scene(void){
     box(0,0,W,H,RGB(10,15,22)); box(0,90,W,70,RGB(12,20,13));
@@ -242,6 +251,6 @@ int main(void){
                 else if(facing_target(120,80)) start_talk(NPC_SIGN);
             }
         }
-        if(battle) battle_scene(); else if(talk) conversation_scene(); else world_scene();
+        if(battle) battle_scene(); else if(talk) conversation_scene(); else { world_scene(); interaction_hint(); }
     }
 }
