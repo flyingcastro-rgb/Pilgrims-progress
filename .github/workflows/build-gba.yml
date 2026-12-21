@@ -1,0 +1,36 @@
+name: Build Game Boy Advance ROM
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - name: Check out game source
+        uses: actions/checkout@v4
+
+      - name: Build GBA ROM
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=$DEVKITPRO/devkitARM
+          export PATH=$DEVKITPRO/tools/bin:$PATH
+          make clean
+          make
+
+      - name: Verify ROM output
+        run: |
+          test -s pilgrims_progress_market_square.gba
+          file pilgrims_progress_market_square.gba
+
+      - name: Upload playable ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilgrims-progress-gba
+          path: pilgrims_progress_market_square.gba
+          if-no-files-found: error
+          retention-days: 30
