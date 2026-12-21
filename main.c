@@ -7,7 +7,7 @@
 #define PIX(x,y,c) ((u16*)VRAM)[(y)*W+(x)]=(c)
 
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
-static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0;
+static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0;
 
 enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK };
 static void box(int x,int y,int w,int h,u16 c){
@@ -159,6 +159,32 @@ static void conversation_scene(void){
     bag[pos++]=(char)('0'+n%10); bag[pos]=0;
     glyphline(174,140,bag);
 }
+static void journal_scene(void){
+    box(0,0,W,H,RGB(7,10,15));
+    box(0,0,W,27,RGB(15,20,29));
+    glyphline(12,10,"QUEST JOURNAL");
+    panel(8,35,224,91);
+    glyphline(18,45,"CITY OF DESTRUCTION");
+    glyphline(18,59,"MERCHANT ROW");
+    if(ledger_quest==0){
+        glyphline(18,76,"NO QUEST ACCEPTED.");
+        glyphline(18,91,"FIND THE LEDGER CLERK.");
+    }else if(ledger_quest==1){
+        glyphline(18,76,"LOST MERCHANT LEDGER");
+        glyphline(18,91,"ASK THE STALLKEEPER.");
+        glyphline(18,105,"RETURN TO THE CLERK.");
+    }else if(ledger_quest==2){
+        glyphline(18,76,"LOST MERCHANT LEDGER");
+        glyphline(18,91,"RETURN THE LEDGER");
+        glyphline(18,105,"TO THE LEDGER CLERK.");
+    }else{
+        glyphline(18,76,"LOST MERCHANT LEDGER");
+        glyphline(18,91,"QUEST COMPLETE.");
+        glyphline(18,105,"REWARD: 10 GOLD.");
+    }
+    panel(8,132,224,24);
+    glyphline(17,141,"SELECT OR B: CLOSE");
+}
 static int near(int x,int y,int tx,int ty,int r){
     int dx=x-tx,dy=y-ty; return dx*dx+dy*dy<=r*r;
 }
@@ -283,7 +309,10 @@ int main(void){
     while(1){
         VBlankIntrWait(); scanKeys();
         u16 down=keysDown(), held=keysHeld();
-        if(talk){
+        if(!talk&&!battle&&(down&KEY_SELECT)) journal=1;
+        if(journal){
+            if(down&(KEY_B|KEY_SELECT)) journal=0;
+        }else if(talk){
             if(down&KEY_B) talk=0;
             else if(down&KEY_A){
                 if(speaker==NPC_TOWNSMAN&&page==1&&!tough_defeated){talk=0;start_battle();}
@@ -322,6 +351,6 @@ int main(void){
                 else if(district&&facing_target(120,118)) start_talk(NPC_CLERK);
             }
         }
-        if(battle) battle_scene(); else if(talk) conversation_scene(); else { world_scene(); world_status(); interaction_hint(); }
+        if(journal) journal_scene(); else if(battle) battle_scene(); else if(talk) conversation_scene(); else { world_scene(); world_status(); interaction_hint(); }
     }
 }
