@@ -9,7 +9,7 @@
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
 static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0, street_quest=0;
 
-enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK, NPC_JILL, NPC_BED };
+enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK, NPC_JILL, NPC_BED, NPC_BECKETT, NPC_COLEMAN, NPC_CAMPBELL, NPC_NOAH };
 
 /* Cartridge SRAM save slot. The checksum rejects uninitialized or damaged data. */
 #define SAVE_BASE 0x0E000000
@@ -140,6 +140,10 @@ static void world_scene(void){
         box(112,44,16,18,RGB(8,6,5));
         box(108,42,24,4,RGB(28,22,14));
         person(112,81,RGB(22,12,20));
+        person(91,108,RGB(9,15,24));
+        person(148,108,RGB(18,12,7));
+        person(91,128,RGB(8,19,13));
+        person(148,128,RGB(20,10,18));
         player();
         return;
     }
@@ -208,7 +212,7 @@ static void world_scene(void){
 static void conversation_scene(void){
     box(0,0,W,H,RGB(5,8,14));
     box(0,0,W,25,RGB(12,17,27));
-    glyphline(10,9,speaker==NPC_VENDOR?"MARKET VENDOR":speaker==NPC_TOWNSMAN?"CITY RESIDENT":speaker==NPC_CLERK?"LEDGER CLERK":speaker==NPC_JILL?"JILLS HOME":speaker==NPC_BED?"FAMILY BEDROOM":"MARKET SQUARE");
+    glyphline(10,9,speaker==NPC_VENDOR?"MARKET VENDOR":speaker==NPC_TOWNSMAN?"CITY RESIDENT":speaker==NPC_CLERK?"LEDGER CLERK":speaker==NPC_JILL?"JILLS HOME":speaker==NPC_BED?"FAMILY BEDROOM":speaker==NPC_BECKETT?"BECKETT":speaker==NPC_COLEMAN?"COLEMAN":speaker==NPC_CAMPBELL?"CAMPBELL":speaker==NPC_NOAH?"NOAH":"MARKET SQUARE");
     portrait(speaker);
     panel(88,34,140,74);
     if(speaker==NPC_VENDOR){
@@ -232,6 +236,22 @@ static void conversation_scene(void){
         glyphline(96,48,"YOU REST IN YOUR OWN HOME.");
         glyphline(96,64,"YOUR STRENGTH IS RESTORED.");
         glyphline(96,88,"PRESS A TO CONTINUE.");
+    }else if(speaker==NPC_BECKETT){
+        glyphline(96,48,"DAD, WILL YOU PLAY WITH ME?");
+        glyphline(96,64,"I SAVED A STORY FOR YOU.");
+        glyphline(96,88,"PRESS A TO CLOSE.");
+    }else if(speaker==NPC_COLEMAN){
+        glyphline(96,48,"I HELPED WITH THE HOUSE.");
+        glyphline(96,64,"DID YOU SEE WHAT I MADE?");
+        glyphline(96,88,"PRESS A TO CLOSE.");
+    }else if(speaker==NPC_CAMPBELL){
+        glyphline(96,48,"I LIKE WHEN WE ARE HOME.");
+        glyphline(96,64,"WILL YOU STAY A WHILE?");
+        glyphline(96,88,"PRESS A TO CLOSE.");
+    }else if(speaker==NPC_NOAH){
+        glyphline(96,48,"THE LITTLE ONE REACHES UP.");
+        glyphline(96,64,"A FAMILIAR, HAPPY SMILE.");
+        glyphline(96,88,"PRESS A TO CLOSE.");
     }else{
         if(page==0){glyphline(96,48,"MARKET SQUARE");glyphline(96,64,"THE HEART OF THE CITY.");glyphline(96,88,"PRESS A TO READ.");}
         else{glyphline(96,48,"MERCHANTS GATHER HERE.");glyphline(96,64,"WATCH YOUR PURSE.");glyphline(96,88,"PRESS A TO CLOSE.");}
@@ -335,7 +355,7 @@ static int facing_target(int tx,int ty){
 static void interaction_hint(void){
     if(district==3&&facing_target(50,70)){
         panel(4,136,82,20); glyphline(11,143,"A: REST");
-    }else if(district==3&&facing_target(120,81)){
+    }else if(district==3&&(facing_target(120,81)||facing_target(91,108)||facing_target(148,108)||facing_target(91,128)||facing_target(148,128))){
         panel(4,136,82,20); glyphline(11,143,"A: TALK");
     }else if((!district&&(facing_target(70,100)||facing_target(178,102)))||
        (district==1&&(facing_target(70,116)||facing_target(178,116)))){
@@ -486,6 +506,10 @@ int main(void){
                 else if(district==2&&facing_target(120,105)) start_talk(NPC_JILL);
                 else if(district==3&&facing_target(50,70)){player_hp=24;start_talk(NPC_BED);save_game();}
                 else if(district==3&&facing_target(120,81)) start_talk(NPC_JILL);
+                else if(district==3&&facing_target(91,108)) start_talk(NPC_BECKETT);
+                else if(district==3&&facing_target(148,108)) start_talk(NPC_COLEMAN);
+                else if(district==3&&facing_target(91,128)) start_talk(NPC_CAMPBELL);
+                else if(district==3&&facing_target(148,128)) start_talk(NPC_NOAH);
             }
         }
         if(down || (anim && (anim&7)==0)) save_game();
