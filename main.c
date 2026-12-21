@@ -356,7 +356,7 @@ int main(void){
         VBlankIntrWait(); scanKeys();
         u16 down=keysDown(), held=keysHeld();
         if(!talk&&!battle&&!journal&&!pause_menu&&(down&KEY_START)) pause_menu=1;
-        if(!talk&&!battle&&(down&KEY_SELECT)) journal=1;
+        if(!talk&&!battle&&!pause_menu&&(down&KEY_SELECT)) journal=1;
         if(pause_menu){
             if(down&KEY_B) pause_menu=0;
             else if(down&KEY_UP) pause_choice=(pause_choice+2)%3;
