@@ -6,7 +6,7 @@
 #define RGB(r,g,b) ((r)|((g)<<5)|((b)<<10))
 #define PIX(x,y,c) ((u16*)VRAM)[(y)*W+(x)]=(c)
 
-static int px=120, py=112, facing=0, talk=0, page=0, speaker=0;
+static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
 static int gold=12, potions=1, last_purchase=0, anim=0;
 
 enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN };
@@ -109,7 +109,7 @@ static void conversation_scene(void){
         else if(page==1){glyphline(96,48,last_purchase?"HERE IS YOUR POTION.":"YOU NEED MORE GOLD.");glyphline(96,66,"TAKE CARE OUT THERE.");glyphline(96,88,"PRESS A TO CLOSE.");}
     }else if(speaker==NPC_TOWNSMAN){
         if(page==0){glyphline(96,46,"BUSY DAY, ISNT IT?");glyphline(96,60,"THIS CITY NEVER SLEEPS.");glyphline(96,82,"PRESS A TO CONTINUE.");}
-        else{glyphline(96,48,"MIND WHO YOU TRUST.");glyphline(96,66,"NOT EVERY SMILE IS KIND.");glyphline(96,88,"PRESS A TO CLOSE.");}
+        else{glyphline(96,48,"HAND OVER YOUR GOLD.");glyphline(96,66,"I WILL TAKE IT BY FORCE.");glyphline(96,88,"PRESS A TO FIGHT.");}
     }else{
         glyphline(96,48,"MARKET SQUARE");glyphline(96,64,"THE HEART OF THE CITY.");glyphline(96,88,"PRESS A TO CLOSE.");
     }
@@ -152,6 +152,35 @@ static int facing_target(int tx,int ty){
     return 0;
 }
 static void start_talk(int who){ talk=1; speaker=who; page=0; last_purchase=0; }
+static void battle_scene(void){
+    box(0,0,W,H,RGB(10,15,22)); box(0,90,W,70,RGB(12,20,13));
+    box(142,73,82,9,RGB(18,20,18));
+    box(174,38,20,24,RGB(22,12,7)); box(177,30,14,15,RGB(27,18,11));
+    box(176,28,16,6,RGB(12,7,4)); box(179,44,3,2,RGB(1,1,1)); box(187,44,3,2,RGB(1,1,1));
+    box(171,61,26,17,RGB(18,8,7)); box(38,102,78,8,RGB(18,20,18));
+    box(59,72,18,20,RGB(27,18,12)); box(57,68,22,8,RGB(15,8,4));
+    box(54,91,28,20,RGB(15,12,8)); box(57,109,7,8,RGB(17,9,4)); box(72,109,7,8,RGB(17,9,4));
+    panel(8,8,112,42); glyphline(16,16,"STREET TOUGH"); glyphline(16,29,"HP");
+    box(39,29,72,7,RGB(12,5,5)); if(enemy_hp>0) box(39,29,enemy_hp*4,7,RGB(8,25,10));
+    panel(128,8,104,42); glyphline(136,16,"CHRISTIAN"); glyphline(136,29,"HP");
+    box(159,29,65,7,RGB(12,5,5)); if(player_hp>0) box(159,29,player_hp*65/24,7,RGB(8,25,10));
+    panel(4,120,232,36);
+    if(battle_msg==0){glyphline(12,128,"A STREET TOUGH BLOCKS YOUR WAY.");glyphline(12,142,"CHOOSE YOUR MOVE.");}
+    else if(battle_msg==1){glyphline(12,128,"YOU STRIKE THE STREET TOUGH!");glyphline(12,142,"PRESS A TO CONTINUE.");}
+    else if(battle_msg==2){glyphline(12,128,"THE TOUGH HITS BACK!");glyphline(12,142,"PRESS A TO CONTINUE.");}
+    else if(battle_msg==3){glyphline(12,128,"YOU WIN THE ENCOUNTER!");glyphline(12,142,"PRESS A TO CONTINUE.");}
+    else if(battle_msg==4){glyphline(12,128,"YOU ESCAPE THE FIGHT.");glyphline(12,142,"PRESS A TO CONTINUE.");}
+    else if(battle_msg==5){glyphline(12,128,"YOU ARE WORN OUT.");glyphline(12,142,"PRESS A TO RETURN.");}
+    if(battle_msg==0){glyphline(12,108,choice==0?"> FIGHT":"  FIGHT");glyphline(83,108,choice==1?"> ITEM":"  ITEM");glyphline(158,108,choice==2?"> RUN":"  RUN");}
+}
+static void start_battle(void){battle=1;choice=0;enemy_hp=18;battle_msg=0;}
+static void battle_input(u16 down){
+    if(battle_msg){if(down&KEY_A){if(battle_msg==3){gold+=5;player_hp=24;battle=0;talk=0;}else if(battle_msg==4){battle=0;talk=0;}else if(battle_msg==5){player_hp=12;battle=0;talk=0;}else battle_msg=0;}return;}
+    if(down&KEY_LEFT){choice=(choice+2)%3;return;} if(down&KEY_RIGHT){choice=(choice+1)%3;return;}
+    if(down&KEY_B){battle_msg=4;return;}
+    if(down&KEY_A){if(choice==0){enemy_hp-=6;if(enemy_hp<=0){battle_msg=3;return;}battle_msg=1;player_hp-=4;if(player_hp<=0)battle_msg=5;}
+        else if(choice==1){if(potions>0&&player_hp<24){potions--;player_hp+=10;if(player_hp>24)player_hp=24;player_hp-=3;battle_msg=2;}else battle_msg=1;}else battle_msg=4;}
+}
 int main(void){
     irqInit(); irqEnable(IRQ_VBLANK); SetMode(MODE_3|BG2_ENABLE);
     while(1){
@@ -160,12 +189,15 @@ int main(void){
         if(talk){
             if(down&KEY_B) talk=0;
             else if(down&KEY_A){
-                if(speaker==NPC_VENDOR&&page==0){
+                if(speaker==NPC_TOWNSMAN&&page==1){talk=0;start_battle();}
+                else if(speaker==NPC_VENDOR&&page==0){
                     if(gold>=8){gold-=8;potions++;last_purchase=1;}
                     page=1;
                 }else if(page==0) page=1;
                 else talk=0;
             }
+        }else if(battle){
+            battle_input(down);
         }else{
             int speed=(held&KEY_B)?2:1;
             int nx=px, ny=py, moving=0;
@@ -182,6 +214,6 @@ int main(void){
                 else if(facing_target(120,112)) start_talk(NPC_SIGN);
             }
         }
-        if(talk) conversation_scene(); else world_scene();
+        if(battle) battle_scene(); else if(talk) conversation_scene(); else world_scene();
     }
 }
