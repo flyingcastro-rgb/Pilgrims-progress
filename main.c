@@ -7,7 +7,7 @@
 #define PIX(x,y,c) ((u16*)VRAM)[(y)*W+(x)]=(c)
 
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
-static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0;
+static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0, street_quest=0;
 
 enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK };
 
@@ -21,7 +21,7 @@ static void save_game(void){
     data[3]=(u8)px; data[4]=(u8)py; data[5]=(u8)district;
     data[6]=(u8)player_hp; data[7]=(u8)gold; data[8]=(u8)potions;
     data[9]=(u8)tough_defeated; data[10]=(u8)ledger_quest;
-    data[11]=(u8)facing; data[12]=0; data[13]=0; data[14]=0;
+    data[11]=(u8)facing; data[12]=(u8)street_quest; data[13]=0; data[14]=0;
     u8 sum=0x5A;
     for(int i=0;i<15;i++) sum=(u8)((sum<<1)|(sum>>7)),sum=(u8)(sum+data[i]);
     data[15]=sum;
@@ -36,11 +36,11 @@ static void load_game(void){
     if(sum!=data[15]) return;
     px=data[3]; py=data[4]; district=data[5];
     player_hp=data[6]; gold=data[7]; potions=data[8];
-    tough_defeated=data[9]; ledger_quest=data[10]; facing=data[11];
+    tough_defeated=data[9]; ledger_quest=data[10]; facing=data[11]; street_quest=data[12];
     if(px<7||px>233||py<65||py>145||district>1||player_hp<1||player_hp>24||
-       gold>250||potions>99||tough_defeated>1||ledger_quest>3||facing>3){
+       gold>250||potions>99||tough_defeated>1||ledger_quest>3||facing>3||street_quest>2){
         px=120;py=112;district=0;player_hp=24;gold=12;potions=1;
-        tough_defeated=0;ledger_quest=0;facing=0;
+        tough_defeated=0;ledger_quest=0;facing=0;street_quest=0;
     }
 }
 
@@ -323,7 +323,7 @@ static void start_battle(void){battle=1;choice=0;enemy_hp=18;battle_msg=0;}
 static void battle_input(u16 down){
     if(battle_msg){
         if(down&KEY_A){
-            if(battle_msg==3){gold+=5;player_hp=24;tough_defeated=1;battle=0;talk=0;}
+            if(battle_msg==3){gold+=5;player_hp=24;tough_defeated=1;street_quest=2;battle=0;talk=0;}
             else if(battle_msg==4){battle=0;talk=0;}
             else if(battle_msg==5){player_hp=12;battle=0;talk=0;}
             else if(battle_msg==1||battle_msg==6){
@@ -371,7 +371,7 @@ int main(void){
         }else if(talk){
             if(down&KEY_B) talk=0;
             else if(down&KEY_A){
-                if(speaker==NPC_TOWNSMAN&&page==1&&!tough_defeated){talk=0;start_battle();}
+                if(speaker==NPC_TOWNSMAN&&page==1&&!tough_defeated){street_quest=1;talk=0;start_battle();}
                 else if(speaker==NPC_CLERK){
                     if(ledger_quest==0) ledger_quest=1;
                     else if(ledger_quest==2){ledger_quest=3;gold+=10;}
