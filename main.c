@@ -12,7 +12,7 @@ static int gold=12, potions=1, last_purchase=0;
 enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN };
 static void box(int x,int y,int w,int h,u16 c){
     for(int yy=y;yy<y+h;yy++) for(int xx=x;xx<x+w;xx++)
-        if(xx>=0&&xx<W&&yy>=0&&yy<H) PIX(xx,yy)=c;
+        if(xx>=0&&xx<W&&yy>=0&&yy<H) PIX(xx,yy,c);
 }
 static void tree(int x,int y){
     box(x+6,y+12,5,10,RGB(17,9,4));
