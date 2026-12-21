@@ -259,7 +259,14 @@ static int near(int x,int y,int tx,int ty,int r){
     int dx=x-tx,dy=y-ty; return dx*dx+dy*dy<=r*r;
 }
 static int blocked(int x,int y){
-    if(district){
+    if(district==2){
+        if(x>7&&x<79&&y>6&&y<63) return 1;
+        if(x>161&&x<233&&y>6&&y<63) return 1;
+        if(x>76&&x<164&&y>18&&y<101) return 1;
+        if(near(x,y,11,85,10)||near(x,y,228,85,10)) return 1;
+        return 0;
+    }
+    if(district==1){
         if(x>5&&x<77&&y>8&&y<62) return 1;
         if(x>84&&x<157&&y>5&&y<62) return 1;
         if(x>163&&x<235&&y>8&&y<62) return 1;
