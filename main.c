@@ -164,6 +164,24 @@ static void interaction_hint(void){
         glyphline(11,143,"A: READ");
     }
 }
+static void world_status(void){
+    char status[28]="HP ";
+    int n=player_hp, pos=3;
+    if(n>=10) status[pos++]=(char)('0'+(n/10)%10);
+    status[pos++]=(char)('0'+n%10);
+    status[pos++]=' '; status[pos++]='G'; status[pos++]=' ';
+    n=gold;
+    if(n>=100) status[pos++]=(char)('0'+(n/100)%10);
+    if(n>=10) status[pos++]=(char)('0'+(n/10)%10);
+    status[pos++]=(char)('0'+n%10);
+    status[pos++]=' '; status[pos++]='P'; status[pos++]=' ';
+    n=potions;
+    if(n>=10) status[pos++]=(char)('0'+(n/10)%10);
+    status[pos++]=(char)('0'+n%10);
+    status[pos]=0;
+    panel(4,4,112,17);
+    glyphline(9,10,status);
+}
 static void start_talk(int who){ talk=1; speaker=who; page=0; last_purchase=0; }
 static void battle_scene(void){
     box(0,0,W,H,RGB(10,15,22)); box(0,90,W,70,RGB(12,20,13));
@@ -253,6 +271,6 @@ int main(void){
                 else if(facing_target(120,80)) start_talk(NPC_SIGN);
             }
         }
-        if(battle) battle_scene(); else if(talk) conversation_scene(); else { world_scene(); interaction_hint(); }
+        if(battle) battle_scene(); else if(talk) conversation_scene(); else { world_scene(); world_status(); interaction_hint(); }
     }
 }
