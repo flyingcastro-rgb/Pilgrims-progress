@@ -163,7 +163,6 @@ static void world_scene(void){
         box(108,114,24,9,RGB(17,22,13));
         person(88,108,RGB(13,16,24));
         person(151,108,RGB(18,13,8));
-        person(120,105,RGB(22,12,20));
         player();
         return;
     }
@@ -479,8 +478,8 @@ int main(void){
                 else if(district&&facing_target(178,116)) start_talk(NPC_TOWNSMAN);
                 else if(district&&facing_target(120,90)) start_talk(NPC_SIGN);
                 else if(district==1&&facing_target(120,118)) start_talk(NPC_CLERK);
-                else if(district==2&&facing_target(120,105)) start_talk(NPC_JILL);
                 else if(district==2&&facing_target(120,96)){district=3;px=120;py=130;}
+                else if(district==2&&facing_target(120,105)) start_talk(NPC_JILL);
                 else if(district==3&&facing_target(120,81)) start_talk(NPC_JILL);
             }
         }
