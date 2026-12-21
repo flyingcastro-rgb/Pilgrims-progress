@@ -114,7 +114,8 @@ static void conversation_scene(void){
         }else if(page==0){glyphline(96,46,"BUSY DAY, ISNT IT?");glyphline(96,60,"THIS CITY NEVER SLEEPS.");glyphline(96,82,"PRESS A TO CONTINUE.");}
         else{glyphline(96,48,"HAND OVER YOUR GOLD.");glyphline(96,66,"I WILL TAKE IT BY FORCE.");glyphline(96,88,"PRESS A TO FIGHT.");}
     }else{
-        glyphline(96,48,"MARKET SQUARE");glyphline(96,64,"THE HEART OF THE CITY.");glyphline(96,88,"PRESS A TO CLOSE.");
+        if(page==0){glyphline(96,48,"MARKET SQUARE");glyphline(96,64,"THE HEART OF THE CITY.");glyphline(96,88,"PRESS A TO READ.");}
+        else{glyphline(96,48,"MERCHANTS GATHER HERE.");glyphline(96,64,"WATCH YOUR PURSE.");glyphline(96,88,"PRESS A TO CLOSE.");}
     }
     panel(4,116,232,40);
     glyphline(12,125,"A: NEXT");
@@ -185,6 +186,7 @@ static void battle_scene(void){
     else if(battle_msg==5){glyphline(12,128,"YOU ARE WORN OUT.");glyphline(12,142,"PRESS A TO RETURN.");}
     else if(battle_msg==6){glyphline(12,128,"YOU USE A POTION.");glyphline(12,142,"PRESS A TO CONTINUE.");}
     else if(battle_msg==7){glyphline(12,128,"YOU HAVE NO POTIONS.");glyphline(12,142,"PRESS A TO RETURN.");}
+    else if(battle_msg==8){glyphline(12,128,"YOU ARE ALREADY AT FULL HEALTH.");glyphline(12,142,"PRESS A TO RETURN.");}
     if(battle_msg==0){glyphline(12,108,choice==0?"> FIGHT":"  FIGHT");glyphline(83,108,choice==1?"> ITEM":"  ITEM");glyphline(158,108,choice==2?"> RUN":"  RUN");}
 }
 static void start_battle(void){battle=1;choice=0;enemy_hp=18;battle_msg=0;}
@@ -214,7 +216,7 @@ static void battle_input(u16 down){
             if(potions>0&&player_hp<24){
                 potions--;player_hp+=10;if(player_hp>24)player_hp=24;
                 battle_msg=6;
-            }else battle_msg=7;
+            }else battle_msg=(potions<=0)?7:8;
         }else battle_msg=4;
     }
 }
