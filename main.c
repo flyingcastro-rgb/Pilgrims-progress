@@ -6,10 +6,13 @@
 #define RGB(r,g,b) ((r)|((g)<<5)|((b)<<10))
 #define PIX(x,y,c) ((u16*)VRAM)[(y)*W+(x)]=(c)
 
-static int px=120, py=112, facing=0, talk=0, page=0, gold=12, potions=1;
+static int px=120, py=112, facing=0, talk=0, page=0, speaker=0;
+static int gold=12, potions=1, last_purchase=0;
+
+enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN };
 static void box(int x,int y,int w,int h,u16 c){
     for(int yy=y;yy<y+h;yy++) for(int xx=x;xx<x+w;xx++)
-        if(xx>=0&&xx<W&&yy>=0&&yy<H) PIX(xx,yy,c);
+        if(xx>=0&&xx<W&&yy>=0&&yy<H) PIX(xx,yy)=c;
 }
 static void tree(int x,int y){
     box(x+6,y+12,5,10,RGB(17,9,4));
@@ -39,7 +42,6 @@ static void player(void){
     if(facing==3) box(px+2,py-6,2,2,RGB(1,1,1));
 }
 static void glyphline(int x,int y,const char *s){
-    /* Compact 3x5 uppercase font. */
     static const unsigned char g[38][5]={
     {0,0,0,0,0},{6,5,7,5,5},{6,5,6,5,6},{3,4,4,4,3},{6,5,5,5,6},
     {7,4,6,4,7},{7,4,6,4,4},{3,4,5,5,3},{5,5,7,5,5},{7,2,2,2,7},
@@ -58,13 +60,24 @@ static void glyphline(int x,int y,const char *s){
             if(g[n][yy]&(1<<(2-xx))) box(x+xx,y+yy,1,1,RGB(31,31,31));
     }
 }
-static void dialogue(const char *a,const char *b){
-    box(4,119,232,37,RGB(1,2,4));
-    box(4,119,232,2,RGB(31,31,31)); box(4,154,232,2,RGB(31,31,31));
-    box(4,119,2,37,RGB(31,31,31)); box(234,119,2,37,RGB(31,31,31));
-    glyphline(10,126,a); glyphline(10,138,b);
+static void panel(int x,int y,int w,int h){
+    box(x,y,w,h,RGB(1,2,5));
+    box(x,y,w,2,RGB(31,31,31)); box(x,y+h-2,w,2,RGB(31,31,31));
+    box(x,y,2,h,RGB(31,31,31)); box(x+w-2,y,2,h,RGB(31,31,31));
 }
-static void scene(void){
+static void portrait(int id){
+    u16 coat=(id==NPC_VENDOR)?RGB(9,13,25):RGB(22,9,7);
+    u16 hair=(id==NPC_VENDOR)?RGB(15,8,4):RGB(27,18,8);
+    box(14,35,66,73,RGB(8,10,16));
+    box(18,39,58,65,RGB(17,19,22));
+    box(35,48,26,29,hair);
+    box(38,53,20,22,RGB(26,17,11));
+    box(37,72,22,8,RGB(20,8,6));
+    box(30,80,36,22,coat);
+    box(39,60,3,3,RGB(1,1,1)); box(53,60,3,3,RGB(1,1,1));
+    box(43,70,10,2,RGB(8,3,3));
+}
+static void world_scene(void){
     box(0,0,W,H,RGB(9,20,8));
     for(int y=8;y<160;y+=13) for(int x=(y%2?4:10);x<240;x+=19) box(x,y,2,1,RGB(12,23,9));
     box(0,67,240,93,RGB(23,19,12));
@@ -80,27 +93,49 @@ static void scene(void){
     box(160,64,3,21,RGB(18,10,5)); box(157,61,9,4,RGB(31,24,5));
     person(63,88,RGB(10,14,25)); person(172,91,RGB(24,10,7));
     player();
-    if(talk){
-        if(page==0) dialogue("WELCOME TO MARKET SQUARE.","PRESS A TO CONTINUE.");
-        else if(page==1) dialogue("THE CITY IS FULL OF","PEOPLE AND OPPORTUNITY.");
-        else if(page==2) dialogue("A POTION COSTS 8 GOLD.","A: BUY   B: LEAVE");
-        else dialogue("THANK YOU. COME AGAIN.","PRESS B TO CLOSE.");
+}
+static void conversation_scene(void){
+    box(0,0,W,H,RGB(5,8,14));
+    box(0,0,W,25,RGB(12,17,27));
+    glyphline(10,9,speaker==NPC_VENDOR?"MARKET VENDOR":speaker==NPC_TOWNSMAN?"CITY RESIDENT":"MARKET SQUARE");
+    portrait(speaker);
+    panel(88,34,140,74);
+    if(speaker==NPC_VENDOR){
+        if(page==0){glyphline(96,46,"GOOD DAY, TRAVELER.");glyphline(96,60,"POTIONS ARE 8 GOLD.");glyphline(96,82,"A: BUY  B: LEAVE");}
+        else if(page==1){glyphline(96,48,last_purchase?"HERE IS YOUR POTION.":"YOU NEED MORE GOLD.");glyphline(96,66,"TAKE CARE OUT THERE.");glyphline(96,88,"PRESS A TO CLOSE.");}
+    }else if(speaker==NPC_TOWNSMAN){
+        if(page==0){glyphline(96,46,"BUSY DAY, ISNT IT?");glyphline(96,60,"THIS CITY NEVER SLEEPS.");glyphline(96,82,"PRESS A TO CONTINUE.");}
+        else{glyphline(96,48,"MIND WHO YOU TRUST.");glyphline(96,66,"NOT EVERY SMILE IS KIND.");glyphline(96,88,"PRESS A TO CLOSE.");}
+    }else{
+        glyphline(96,48,"MARKET SQUARE");glyphline(96,64,"THE HEART OF THE CITY.");glyphline(96,88,"PRESS A TO CLOSE.");
     }
+    panel(4,116,232,40);
+    glyphline(12,125,"A: NEXT");
+    if(speaker==NPC_VENDOR&&page==0) glyphline(12,140,"B: LEAVE");
+    else glyphline(12,140,"B: CLOSE");
+    glyphline(174,125,"GOLD");
+    /* Small numeric status indicators. */
+    if(gold>=10) { box(207,126,7,5,RGB(31,24,5)); box(216,126,7,5,RGB(31,24,5)); }
+    else { box(216,126,7,5,RGB(31,24,5)); }
 }
 static int near(int x,int y,int tx,int ty,int r){
     int dx=x-tx,dy=y-ty; return dx*dx+dy*dy<=r*r;
 }
+static void start_talk(int who){ talk=1; speaker=who; page=0; last_purchase=0; }
 int main(void){
     irqInit(); irqEnable(IRQ_VBLANK); SetMode(MODE_3|BG2_ENABLE);
     while(1){
         VBlankIntrWait(); scanKeys();
         u16 down=keysDown(), held=keysHeld();
         if(talk){
-            if(down&KEY_A){
-                if(page==2){ if(gold>=8){gold-=8;potions++;} page=3; }
-                else if(page<2)page++; else talk=0;
+            if(down&KEY_B) talk=0;
+            else if(down&KEY_A){
+                if(speaker==NPC_VENDOR&&page==0){
+                    if(gold>=8){gold-=8;potions++;last_purchase=1;}
+                    page=1;
+                }else if(page==0) page=1;
+                else talk=0;
             }
-            if(down&KEY_B)talk=0;
         }else{
             int speed=(held&KEY_B)?2:1;
             if(held&KEY_UP){py-=speed;facing=1;}
@@ -109,12 +144,11 @@ int main(void){
             if(held&KEY_RIGHT){px+=speed;facing=3;}
             if(px<7)px=7;if(px>233)px=233;if(py<65)py=65;if(py>145)py=145;
             if(down&KEY_A){
-                if(near(px,py,37,91,24)){talk=1;page=2;}
-                else if(near(px,py,205,91,24)){talk=1;page=1;}
-                else if(near(px,py,120,112,24)){talk=1;page=0;}
-                else if(py<68){talk=1;page=(px<77)?0:1;}
+                if(near(px,py,37,91,24)) start_talk(NPC_VENDOR);
+                else if(near(px,py,205,91,24)) start_talk(NPC_TOWNSMAN);
+                else if(near(px,py,120,112,24)) start_talk(NPC_SIGN);
             }
         }
-        scene();
+        if(talk) conversation_scene(); else world_scene();
     }
 }
