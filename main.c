@@ -7,7 +7,7 @@
 #define PIX(x,y,c) ((u16*)VRAM)[(y)*W+(x)]=(c)
 
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
-static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0;
+static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0;
 
 enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN };
 static void box(int x,int y,int w,int h,u16 c){
@@ -80,6 +80,26 @@ static void portrait(int id){
     box(43,70,10,2,RGB(8,3,3));
 }
 static void world_scene(void){
+    if(district){
+        box(0,0,W,H,RGB(13,18,12));
+        box(0,0,W,58,RGB(18,20,22));
+        box(0,58,W,102,RGB(24,21,16));
+        for(int y=62;y<160;y+=10) for(int x=(y%2?0:9);x<240;x+=18) box(x,y,8,1,RGB(29,25,19));
+        building(8,8,65,48,RGB(21,17,14),RGB(8,13,23));
+        building(87,5,67,51,RGB(24,18,12),RGB(25,13,5));
+        building(167,8,65,48,RGB(19,17,16),RGB(10,10,13));
+        box(13,76,42,22,RGB(16,11,7)); box(10,71,48,8,RGB(27,17,7));
+        box(184,76,42,22,RGB(16,11,7)); box(181,71,48,8,RGB(27,17,7));
+        box(18,80,32,3,RGB(29,23,12)); box(189,80,32,3,RGB(29,23,12));
+        tree(3,38); tree(222,38);
+        box(72,69,4,27,RGB(17,10,5)); box(68,65,12,5,RGB(27,22,13));
+        box(158,69,4,27,RGB(17,10,5)); box(154,65,12,5,RGB(27,22,13));
+        box(104,72,31,24,RGB(17,10,6)); box(100,68,39,7,RGB(29,18,7));
+        box(109,75,21,3,RGB(31,24,10));
+        person(63,104,RGB(8,14,23)); person(172,104,RGB(24,10,7));
+        player();
+        return;
+    }
     box(0,0,W,H,RGB(9,20,8));
     for(int y=8;y<160;y+=13) for(int x=(y%2?4:10);x<240;x+=19) box(x,y,2,1,RGB(12,23,9));
     box(0,67,240,93,RGB(23,19,12));
@@ -137,6 +157,15 @@ static int near(int x,int y,int tx,int ty,int r){
     int dx=x-tx,dy=y-ty; return dx*dx+dy*dy<=r*r;
 }
 static int blocked(int x,int y){
+    if(district){
+        if(x>5&&x<77&&y>8&&y<62) return 1;
+        if(x>84&&x<157&&y>5&&y<62) return 1;
+        if(x>163&&x<235&&y>8&&y<62) return 1;
+        if(x>5&&x<59&&y>71&&y<101) return 1;
+        if(x>177&&x<231&&y>71&&y<101) return 1;
+        if(near(x,y,11,48,10)||near(x,y,228,48,10)) return 1;
+        return 0;
+    }
     if(x>9&&x<77&&y>12&&y<62) return 1;
     if(x>85&&x<155&&y>7&&y<62) return 1;
     if(x>163&&x<232&&y>12&&y<62) return 1;
@@ -156,15 +185,18 @@ static int facing_target(int tx,int ty){
     return 0;
 }
 static void interaction_hint(void){
-    if(facing_target(70,100)||facing_target(178,102)){
+    if((!district&&(facing_target(70,100)||facing_target(178,102)))||
+       (district&&(facing_target(70,116)||facing_target(178,116)))){
         panel(4,136,82,20);
         glyphline(11,143,"A: TALK");
-    }else if(facing_target(120,80)){
+    }else if((!district&&facing_target(120,80))||(district&&facing_target(120,90))){
         panel(4,136,82,20);
         glyphline(11,143,"A: READ");
     }
 }
 static void world_status(void){
+    panel(124,4,112,17);
+    glyphline(130,10,district?"MERCHANT ROW":"MARKET SQUARE");
     char status[28]="HP ";
     int n=player_hp, pos=3;
     if(n>=10) status[pos++]=(char)('0'+(n/10)%10);
@@ -218,7 +250,7 @@ static void battle_input(u16 down){
                 player_hp-=4;
                 if(player_hp<=0) battle_msg=5;
                 else battle_msg=2;
-            }else if(battle_msg==2||battle_msg==7) battle_msg=0;
+            }else if(battle_msg==2||battle_msg==7||battle_msg==8) battle_msg=0;
         }
         return;
     }
@@ -264,11 +296,16 @@ int main(void){
             if(held&KEY_RIGHT){nx+=speed;facing=3;moving=1;}
             if(nx<7)nx=7;if(nx>233)nx=233;if(ny<65)ny=65;if(ny>145)ny=145;
             if(!blocked(nx,ny)){px=nx;py=ny;}
+            if(!district&&px>=232){district=1;px=12;py=112;}
+            else if(district&&px<=8){district=0;px=228;py=112;}
             if(moving) anim++;
             if(down&KEY_A){
-                if(facing_target(70,100)) start_talk(NPC_VENDOR);
-                else if(facing_target(178,102)) start_talk(NPC_TOWNSMAN);
-                else if(facing_target(120,80)) start_talk(NPC_SIGN);
+                if(!district&&facing_target(70,100)) start_talk(NPC_VENDOR);
+                else if(!district&&facing_target(178,102)) start_talk(NPC_TOWNSMAN);
+                else if(!district&&facing_target(120,80)) start_talk(NPC_SIGN);
+                else if(district&&facing_target(70,116)) start_talk(NPC_VENDOR);
+                else if(district&&facing_target(178,116)) start_talk(NPC_TOWNSMAN);
+                else if(district&&facing_target(120,90)) start_talk(NPC_SIGN);
             }
         }
         if(battle) battle_scene(); else if(talk) conversation_scene(); else { world_scene(); world_status(); interaction_hint(); }
