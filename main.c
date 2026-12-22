@@ -1,5 +1,6 @@
 #include <gba.h>
 #include <stdlib.h>
+#include "christian_sprite.h"
 
 #define W 240
 #define H 160
@@ -79,24 +80,19 @@ static void person(int x,int y,u16 clothes){
     box(x+2,y+22,5,2,RGB(5,5,6)); box(x+8,y+22,5,2,RGB(5,5,6));
 }
 static void player(void){
-    int stride=(anim&8)?1:0;
-    u16 coat=RGB(5,12,24), skin=RGB(27,18,12);
-    /* Smaller traveler with a readable cloak, face, belt and boots. */
-    box(px-6,py+9,12,2,RGB(3,3,4));
-    box(px-4,py-8,8,7,RGB(12,7,4));
-    box(px-4,py-6,8,6,skin);
-    box(px-4,py-8,3,3,RGB(10,5,3)); box(px+1,py-8,3,3,RGB(10,5,3));
-    box(px-3,py-2,6,2,RGB(17,8,5));
-    box(px-5,py,10,9,coat);
-    box(px-4,py+1,8,2,RGB(9,19,31));
-    box(px-5,py+6,10,2,RGB(20,15,8));
-    box(px-4-stride,py+9,3,5,RGB(15,9,5));
-    box(px+1+stride,py+9,3,5,RGB(15,9,5));
-    box(px-5,py+13,4,2,RGB(4,4,5)); box(px+1,py+13,4,2,RGB(4,4,5));
-    if(facing==0) box(px-1,py-4,2,1,RGB(1,1,1));
-    if(facing==1) box(px-1,py-7,2,1,RGB(1,1,1));
-    if(facing==2) box(px-3,py-4,1,2,RGB(1,1,1));
-    if(facing==3) box(px+2,py-4,1,2,RGB(1,1,1));
+    /* Original 24x32 pixel-art sprite sheet: rows are down, up, left, right. */
+    int frame=(anim>>2)%3;
+    int index=facing*3+frame;
+    int left=px-12, top=py-22;
+    const unsigned short *pixels=christian_frames[index];
+    for(int y=0;y<CHRISTIAN_FRAME_H;y++){
+        for(int x=0;x<CHRISTIAN_FRAME_W;x++){
+            unsigned short color=pixels[y*CHRISTIAN_FRAME_W+x];
+            int sx=left+x, sy=top+y;
+            if(color!=CHRISTIAN_TRANSPARENT && sx>=0 && sx<W && sy>=0 && sy<H)
+                PIX(sx,sy,color);
+        }
+    }
 }
 static void glyphline(int x,int y,const char *s){
     static const unsigned char g[38][5]={
