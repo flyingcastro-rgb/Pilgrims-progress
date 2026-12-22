@@ -80,17 +80,18 @@ static void person(int x,int y,u16 clothes){
     box(x+2,y+22,5,2,RGB(5,5,6)); box(x+8,y+22,5,2,RGB(5,5,6));
 }
 static void player(void){
-    /* Original 24x32 pixel-art sprite sheet: rows are down, up, left, right. */
+    /* Original 24x32 sprite: rows face down, up, left, right; 3 frames each. */
     int frame=(anim>>2)%3;
     int index=facing*3+frame;
     int left=px-12, top=py-22;
-    const unsigned short *pixels=christian_frames[index];
+    const char *pixels=christian_frames[index];
     for(int y=0;y<CHRISTIAN_FRAME_H;y++){
         for(int x=0;x<CHRISTIAN_FRAME_W;x++){
-            unsigned short color=pixels[y*CHRISTIAN_FRAME_W+x];
+            char digit=pixels[y*CHRISTIAN_FRAME_W+x];
+            int color_index=(digit>='a')?(digit-'a'+10):(digit-'0');
             int sx=left+x, sy=top+y;
-            if(color!=CHRISTIAN_TRANSPARENT && sx>=0 && sx<W && sy>=0 && sy<H)
-                PIX(sx,sy,color);
+            if(color_index && sx>=0 && sx<W && sy>=0 && sy<H)
+                PIX(sx,sy,christian_palette[color_index]);
         }
     }
 }
