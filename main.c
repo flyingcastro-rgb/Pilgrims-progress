@@ -4,7 +4,10 @@
 #define W 240
 #define H 160
 #define RGB(r,g,b) ((r)|((g)<<5)|((b)<<10))
-#define PIX(x,y,c) ((u16*)VRAM)[(y)*W+(x)]=(c)
+#define PIX(x,y,c) frame_buffer[(y)*W+(x)]=(c)
+
+/* Draw off-screen, then transfer the complete frame during VBlank. */
+static u16 frame_buffer[W*H];
 
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
 static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0, street_quest=0, weapon_level=0;
@@ -67,11 +70,16 @@ static void person(int x,int y,u16 clothes){
 }
 static void player(void){
     int stride=(anim&8)?1:0;
-    box(px-5,py-8,10,8,RGB(16,9,4));
-    box(px-4,py-9,8,7,RGB(27,18,12));
-    box(px-5,py-2,10,9,RGB(16,12,8));
-    box(px-4-stride,py+7,3,5,RGB(17,9,4));
-    box(px+1+stride,py+7,3,5,RGB(17,9,4));
+    /* Higher-contrast traveler sprite so Christian is easy to spot. */
+    box(px-7,py+10,14,3,RGB(5,5,5));
+    box(px-5,py-10,10,9,RGB(13,7,3));
+    box(px-4,py-9,8,7,RGB(27,19,13));
+    box(px-5,py-1,10,11,RGB(3,10,24));
+    box(px-4,py,8,8,RGB(7,17,29));
+    box(px-5-stride,py+10,4,7,RGB(17,9,4));
+    box(px+1+stride,py+10,4,7,RGB(17,9,4));
+    box(px-5,py+16,4,2,RGB(27,20,12));
+    box(px+1,py+16,4,2,RGB(27,20,12));
     if(facing==0) box(px-1,py-6,2,2,RGB(1,1,1));
     if(facing==1) box(px-1,py-9,2,2,RGB(1,1,1));
     if(facing==2) box(px-4,py-6,2,2,RGB(1,1,1));
@@ -465,7 +473,7 @@ static void battle_input(u16 down){
 int main(void){
     irqInit(); irqEnable(IRQ_VBLANK); SetMode(MODE_3|BG2_ENABLE); load_game();
     while(1){
-        VBlankIntrWait(); scanKeys();
+        scanKeys();
         u16 down=keysDown(), held=keysHeld();
         if(!talk&&!battle&&!journal&&!pause_menu&&(down&KEY_START)) pause_menu=1;
         if(!talk&&!battle&&!pause_menu&&(down&KEY_SELECT)) journal=1;
@@ -539,5 +547,14 @@ int main(void){
         }
         if(down || (anim && (anim&7)==0)) save_game();
         if(pause_menu) pause_scene(); else if(journal) journal_scene(); else if(battle) battle_scene(); else if(talk) conversation_scene(); else { world_scene(); world_status(); interaction_hint(); }
+        /* Present a complete frame only during VBlank to prevent flicker. */
+        VBlankIntrWait();
+        volatile u32 *dma_src=(volatile u32*)0x040000D4;
+        volatile u32 *dma_dst=(volatile u32*)0x040000D8;
+        volatile u32 *dma_cnt=(volatile u32*)0x040000DC;
+        *dma_src=(u32)frame_buffer;
+        *dma_dst=(u32)VRAM;
+        *dma_cnt=(1u<<31)|(1u<<26)|(W*H/2);
+        while(*dma_cnt & (1u<<31)){}
     }
 }
