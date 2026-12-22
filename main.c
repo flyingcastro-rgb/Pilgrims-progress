@@ -7,7 +7,7 @@
 #define PIX(x,y,c) frame_buffer[(y)*W+(x)]=(c)
 
 /* Draw off-screen, then transfer the complete frame during VBlank. */
-static u16 frame_buffer[W*H];
+static u16 frame_buffer[W*H] __attribute__((section(".ewram")));
 
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
 static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0, street_quest=0, weapon_level=0;
