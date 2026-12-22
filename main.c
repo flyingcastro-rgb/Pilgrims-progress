@@ -461,7 +461,7 @@ static void battle_scene(void){
     }
 }
 static void start_battle(void){battle=1;choice=0;enemy_hp=18;battle_msg=0;}
-static void battle_input(u16 down){
+static void battle_input(u16 down,u16 nav){
     if(battle_msg){
         if(down&KEY_A){
             if(battle_msg==3){gold+=5;player_hp=24;tough_defeated=1;street_quest=2;battle=0;talk=0;}
@@ -530,7 +530,7 @@ int main(void){
                 else talk=0;
             }
         }else if(battle){
-            battle_input(down);
+            battle_input(down,nav);
         }else{
             int speed=(held&KEY_B)?5:3;
             int nx=px, ny=py, moving=0;
