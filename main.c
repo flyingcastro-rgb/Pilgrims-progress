@@ -65,25 +65,38 @@ static void building(int x,int y,int w,int h,u16 wall,u16 roof){
     box(x+9,y+24,8,2,RGB(28,24,13)); box(x+w-17,y+24,8,2,RGB(28,24,13));
 }
 static void person(int x,int y,u16 clothes){
-    box(x+3,y,8,7,RGB(26,17,11)); box(x+2,y+7,10,11,clothes);
-    box(x+3,y+18,3,5,RGB(17,9,4)); box(x+8,y+18,3,5,RGB(17,9,4));
+    /* Compact layered townsperson sprite, 14x24 pixels. */
+    u16 skin=RGB(26,17,11), hair=RGB(12,7,4), shade=RGB(3,3,4);
+    box(x+2,y+21,11,2,shade);
+    box(x+3,y+1,8,7,hair); box(x+2,y+4,10,6,skin);
+    box(x+2,y+2,3,4,hair); box(x+9,y+2,3,4,hair);
+    box(x+4,y+6,1,1,RGB(1,1,1)); box(x+9,y+6,1,1,RGB(1,1,1));
+    box(x+5,y+9,5,2,RGB(18,8,6));
+    box(x+1,y+11,12,8,clothes); box(x+3,y+11,8,2,RGB(31,25,16));
+    box(x+6,y+13,2,5,RGB(8,8,10));
+    box(x,y+12,2,7,skin); box(x+13,y+12,2,7,skin);
+    box(x+3,y+19,4,3,RGB(16,10,7)); box(x+8,y+19,4,3,RGB(16,10,7));
+    box(x+2,y+22,5,2,RGB(5,5,6)); box(x+8,y+22,5,2,RGB(5,5,6));
 }
 static void player(void){
     int stride=(anim&8)?1:0;
-    /* Higher-contrast traveler sprite so Christian is easy to spot. */
-    box(px-7,py+10,14,3,RGB(5,5,5));
-    box(px-5,py-10,10,9,RGB(13,7,3));
-    box(px-4,py-9,8,7,RGB(27,19,13));
-    box(px-5,py-1,10,11,RGB(3,10,24));
-    box(px-4,py,8,8,RGB(7,17,29));
-    box(px-5-stride,py+10,4,7,RGB(17,9,4));
-    box(px+1+stride,py+10,4,7,RGB(17,9,4));
-    box(px-5,py+16,4,2,RGB(27,20,12));
-    box(px+1,py+16,4,2,RGB(27,20,12));
-    if(facing==0) box(px-1,py-6,2,2,RGB(1,1,1));
-    if(facing==1) box(px-1,py-9,2,2,RGB(1,1,1));
-    if(facing==2) box(px-4,py-6,2,2,RGB(1,1,1));
-    if(facing==3) box(px+2,py-6,2,2,RGB(1,1,1));
+    u16 coat=RGB(5,12,24), skin=RGB(27,18,12);
+    /* Smaller traveler with a readable cloak, face, belt and boots. */
+    box(px-6,py+9,12,2,RGB(3,3,4));
+    box(px-4,py-8,8,7,RGB(12,7,4));
+    box(px-4,py-6,8,6,skin);
+    box(px-4,py-8,3,3,RGB(10,5,3)); box(px+1,py-8,3,3,RGB(10,5,3));
+    box(px-3,py-2,6,2,RGB(17,8,5));
+    box(px-5,py,10,9,coat);
+    box(px-4,py+1,8,2,RGB(9,19,31));
+    box(px-5,py+6,10,2,RGB(20,15,8));
+    box(px-4-stride,py+9,3,5,RGB(15,9,5));
+    box(px+1+stride,py+9,3,5,RGB(15,9,5));
+    box(px-5,py+13,4,2,RGB(4,4,5)); box(px+1,py+13,4,2,RGB(4,4,5));
+    if(facing==0) box(px-1,py-4,2,1,RGB(1,1,1));
+    if(facing==1) box(px-1,py-7,2,1,RGB(1,1,1));
+    if(facing==2) box(px-3,py-4,1,2,RGB(1,1,1));
+    if(facing==3) box(px+2,py-4,1,2,RGB(1,1,1));
 }
 static void glyphline(int x,int y,const char *s){
     static const unsigned char g[38][5]={
@@ -427,17 +440,24 @@ static void battle_scene(void){
     box(39,29,72,7,RGB(12,5,5)); if(enemy_hp>0) box(39,29,enemy_hp*4,7,RGB(8,25,10));
     panel(128,8,104,42); glyphline(136,16,"CHRISTIAN"); glyphline(136,29,"HP");
     box(159,29,65,7,RGB(12,5,5)); if(player_hp>0) box(159,29,player_hp*65/24,7,RGB(8,25,10));
-    panel(4,120,232,36);
-    if(battle_msg==0){glyphline(12,128,"A STREET TOUGH BLOCKS YOUR WAY.");glyphline(12,142,"CHOOSE YOUR MOVE.");}
-    else if(battle_msg==1){glyphline(12,128,"YOU STRIKE THE STREET TOUGH!");glyphline(12,142,"PRESS A TO CONTINUE.");}
-    else if(battle_msg==2){glyphline(12,128,"THE TOUGH HITS BACK!");glyphline(12,142,"PRESS A TO CONTINUE.");}
-    else if(battle_msg==3){glyphline(12,128,"YOU WIN THE ENCOUNTER!");glyphline(12,142,"PRESS A TO CONTINUE.");}
-    else if(battle_msg==4){glyphline(12,128,"YOU ESCAPE THE FIGHT.");glyphline(12,142,"PRESS A TO CONTINUE.");}
-    else if(battle_msg==5){glyphline(12,128,"YOU ARE WORN OUT.");glyphline(12,142,"PRESS A TO RETURN.");}
-    else if(battle_msg==6){glyphline(12,128,"YOU USE A POTION.");glyphline(12,142,"PRESS A TO CONTINUE.");}
-    else if(battle_msg==7){glyphline(12,128,"YOU HAVE NO POTIONS.");glyphline(12,142,"PRESS A TO RETURN.");}
-    else if(battle_msg==8){glyphline(12,128,"YOU ARE ALREADY AT FULL HEALTH.");glyphline(12,142,"PRESS A TO RETURN.");}
-    if(battle_msg==0){glyphline(12,108,choice==0?"> FIGHT":"  FIGHT");glyphline(83,108,choice==1?"> ITEM":"  ITEM");glyphline(158,108,choice==2?"> RUN":"  RUN");}
+    if(battle_msg==0){
+        panel(4,96,232,60);
+        glyphline(12,102,"WHAT WILL YOU DO?");
+        glyphline(18,116,choice==0?"> FIGHT":"  FIGHT");
+        glyphline(91,116,choice==1?"> ITEM":"  ITEM");
+        glyphline(164,116,choice==2?"> RUN":"  RUN");
+        glyphline(12,140,"UP DOWN TO SELECT - A TO CONFIRM");
+    }else{
+        panel(4,120,232,36);
+        if(battle_msg==1){glyphline(12,128,"YOU STRIKE THE STREET TOUGH!");glyphline(12,142,"PRESS A TO CONTINUE.");}
+        else if(battle_msg==2){glyphline(12,128,"THE TOUGH HITS BACK!");glyphline(12,142,"PRESS A TO CONTINUE.");}
+        else if(battle_msg==3){glyphline(12,128,"YOU WIN THE ENCOUNTER!");glyphline(12,142,"PRESS A TO CONTINUE.");}
+        else if(battle_msg==4){glyphline(12,128,"YOU ESCAPE THE FIGHT.");glyphline(12,142,"PRESS A TO CONTINUE.");}
+        else if(battle_msg==5){glyphline(12,128,"YOU ARE WORN OUT.");glyphline(12,142,"PRESS A TO RETURN.");}
+        else if(battle_msg==6){glyphline(12,128,"YOU USE A POTION.");glyphline(12,142,"PRESS A TO CONTINUE.");}
+        else if(battle_msg==7){glyphline(12,128,"YOU HAVE NO POTIONS.");glyphline(12,142,"PRESS A TO RETURN.");}
+        else if(battle_msg==8){glyphline(12,128,"YOU ARE ALREADY AT FULL HEALTH.");glyphline(12,142,"PRESS A TO RETURN.");}
+    }
 }
 static void start_battle(void){battle=1;choice=0;enemy_hp=18;battle_msg=0;}
 static void battle_input(u16 down){
@@ -454,8 +474,8 @@ static void battle_input(u16 down){
         }
         return;
     }
-    if(down&KEY_LEFT){choice=(choice+2)%3;return;}
-    if(down&KEY_RIGHT){choice=(choice+1)%3;return;}
+    if(down&(KEY_LEFT|KEY_UP)){choice=(choice+2)%3;return;}
+    if(down&(KEY_RIGHT|KEY_DOWN)){choice=(choice+1)%3;return;}
     if(down&KEY_B){battle_msg=4;return;}
     if(down&KEY_A){
         if(choice==0){
@@ -511,7 +531,7 @@ int main(void){
         }else if(battle){
             battle_input(down);
         }else{
-            int speed=(held&KEY_B)?2:1;
+            int speed=(held&KEY_B)?3:2;
             int nx=px, ny=py, moving=0;
             if(held&KEY_UP){ny-=speed;facing=1;moving=1;}
             if(held&KEY_DOWN){ny+=speed;facing=0;moving=1;}
