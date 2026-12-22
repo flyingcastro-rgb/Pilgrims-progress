@@ -83,11 +83,15 @@ static void player(void){
     /* Original 24x32 sprite: rows face down, up, left, right; 3 frames each. */
     int frame=(anim>>2)%3;
     int index=facing*3+frame;
-    int left=px-12, top=py-22;
+    /* Draw at 18x24 on the world map: a better match for 14x24 townspeople. */
+    const int draw_w=18, draw_h=24;
+    int left=px-draw_w/2, top=py-draw_h+2;
     const char *pixels=christian_frames[index];
-    for(int y=0;y<CHRISTIAN_FRAME_H;y++){
-        for(int x=0;x<CHRISTIAN_FRAME_W;x++){
-            char digit=pixels[y*CHRISTIAN_FRAME_W+x];
+    for(int y=0;y<draw_h;y++){
+        for(int x=0;x<draw_w;x++){
+            int source_x=x*CHRISTIAN_FRAME_W/draw_w;
+            int source_y=y*CHRISTIAN_FRAME_H/draw_h;
+            char digit=pixels[source_y*CHRISTIAN_FRAME_W+source_x];
             int color_index=(digit>='a')?(digit-'a'+10):(digit-'0');
             int sx=left+x, sy=top+y;
             if(color_index && sx>=0 && sx<W && sy>=0 && sy<H)
@@ -471,8 +475,8 @@ static void battle_input(u16 down){
         }
         return;
     }
-    if(down&(KEY_LEFT|KEY_UP)){choice=(choice+2)%3;return;}
-    if(down&(KEY_RIGHT|KEY_DOWN)){choice=(choice+1)%3;return;}
+    if(nav&(KEY_LEFT|KEY_UP)){choice=(choice+2)%3;return;}
+    if(nav&(KEY_RIGHT|KEY_DOWN)){choice=(choice+1)%3;return;}
     if(down&KEY_B){battle_msg=4;return;}
     if(down&KEY_A){
         if(choice==0){
@@ -491,13 +495,13 @@ int main(void){
     irqInit(); irqEnable(IRQ_VBLANK); SetMode(MODE_3|BG2_ENABLE); load_game();
     while(1){
         scanKeys();
-        u16 down=keysDown(), held=keysHeld();
+        u16 down=keysDown(), held=keysHeld(), nav=keysDownRepeat();
         if(!talk&&!battle&&!journal&&!pause_menu&&(down&KEY_START)) pause_menu=1;
         if(!talk&&!battle&&!pause_menu&&(down&KEY_SELECT)) journal=1;
         if(pause_menu){
             if(down&KEY_B) pause_menu=0;
-            else if(down&KEY_UP) pause_choice=(pause_choice+2)%3;
-            else if(down&KEY_DOWN) pause_choice=(pause_choice+1)%3;
+            else if(nav&KEY_UP) pause_choice=(pause_choice+2)%3;
+            else if(nav&KEY_DOWN) pause_choice=(pause_choice+1)%3;
             else if(down&KEY_A){
                 if(pause_choice==0) pause_menu=0;
                 else if(pause_choice==1){pause_menu=0;journal=1;}
@@ -528,7 +532,7 @@ int main(void){
         }else if(battle){
             battle_input(down);
         }else{
-            int speed=(held&KEY_B)?3:2;
+            int speed=(held&KEY_B)?5:3;
             int nx=px, ny=py, moving=0;
             if(held&KEY_UP){ny-=speed;facing=1;moving=1;}
             if(held&KEY_DOWN){ny+=speed;facing=0;moving=1;}
