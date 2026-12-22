@@ -430,7 +430,7 @@ static int facing_target(int tx,int ty){
 static void interaction_hint(void){
     if(interior){panel(4,136,100,20);glyphline(11,143,"A: EXIT");return;}
     if(district==2&&(facing_target(95,111)||facing_target(158,111))){panel(4,136,82,20);glyphline(11,143,"A: TALK");
-    if(district==3&&facing_target(50,70)){
+    }else if(district==3&&facing_target(50,70)){
         panel(4,136,82,20); glyphline(11,143,"A: REST");
     }else if(district==3&&(facing_target(120,81)||facing_target(91,108)||facing_target(148,108)||facing_target(91,128)||facing_target(148,128))){
         panel(4,136,82,20); glyphline(11,143,"A: TALK");
@@ -617,7 +617,7 @@ int main(void){
                 else if(district==3&&facing_target(148,128)) start_talk(NPC_NOAH);
             }
         }
-        if(down || (anim && (anim&7)==0)) save_game();
+        if(!interior && (down || (anim && (anim&7)==0))) save_game();
         if(pause_menu) pause_scene(); else if(journal) journal_scene(); else if(battle) battle_scene(); else if(talk) conversation_scene(); else { world_scene(); world_status(); interaction_hint(); }
         /* Present a complete frame only during VBlank to prevent flicker. */
         VBlankIntrWait();
