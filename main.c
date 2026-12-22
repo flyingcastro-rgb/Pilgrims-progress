@@ -7,9 +7,9 @@
 #define PIX(x,y,c) ((u16*)VRAM)[(y)*W+(x)]=(c)
 
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
-static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0, street_quest=0;
+static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0, street_quest=0, weapon_level=0;
 
-enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK, NPC_JILL, NPC_BED, NPC_BECKETT, NPC_COLEMAN, NPC_CAMPBELL, NPC_NOAH };
+enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK, NPC_JILL, NPC_BED, NPC_BECKETT, NPC_COLEMAN, NPC_CAMPBELL, NPC_NOAH, NPC_BLACKSMITH };
 
 /* Cartridge SRAM save slot. The checksum rejects uninitialized or damaged data. */
 #define SAVE_BASE 0x0E000000
@@ -21,7 +21,7 @@ static void save_game(void){
     data[3]=(u8)px; data[4]=(u8)py; data[5]=(u8)district;
     data[6]=(u8)player_hp; data[7]=(u8)gold; data[8]=(u8)potions;
     data[9]=(u8)tough_defeated; data[10]=(u8)ledger_quest;
-    data[11]=(u8)facing; data[12]=(u8)street_quest; data[13]=0; data[14]=0;
+    data[11]=(u8)facing; data[12]=(u8)street_quest; data[13]=(u8)weapon_level; data[14]=0;
     u8 sum=0x5A;
     for(int i=0;i<15;i++) sum=(u8)((sum<<1)|(sum>>7)),sum=(u8)(sum+data[i]);
     data[15]=sum;
@@ -36,11 +36,11 @@ static void load_game(void){
     if(sum!=data[15]) return;
     px=data[3]; py=data[4]; district=data[5];
     player_hp=data[6]; gold=data[7]; potions=data[8];
-    tough_defeated=data[9]; ledger_quest=data[10]; facing=data[11]; street_quest=data[12];
-    if(px<7||px>233||py<65||py>145||district>3||player_hp<1||player_hp>24||
-       gold>250||potions>99||tough_defeated>1||ledger_quest>3||facing>3||street_quest>2){
+    tough_defeated=data[9]; ledger_quest=data[10]; facing=data[11]; street_quest=data[12]; weapon_level=data[13];
+    if(px<7||px>233||py<65||py>145||district>4||player_hp<1||player_hp>24||
+       gold>250||potions>99||tough_defeated>1||ledger_quest>3||facing>3||street_quest>2||weapon_level>1){
         px=120;py=112;district=0;player_hp=24;gold=12;potions=1;
-        tough_defeated=0;ledger_quest=0;facing=0;street_quest=0;
+        tough_defeated=0;ledger_quest=0;facing=0;street_quest=0;weapon_level=0;
     }
 }
 
@@ -114,6 +114,15 @@ static void portrait(int id){
     box(43,70,10,2,RGB(8,3,3));
 }
 static void world_scene(void){
+    if(district==4){
+        box(0,0,W,H,RGB(12,16,17)); box(0,0,W,54,RGB(19,20,19)); box(0,54,W,106,RGB(25,21,16));
+        for(int y=58;y<160;y+=12) for(int x=(y%2?4:12);x<240;x+=20) box(x,y,5,2,RGB(17,15,13));
+        building(10,8,66,48,RGB(23,17,12),RGB(12,12,15)); building(164,8,66,48,RGB(23,17,12),RGB(12,12,15));
+        box(78,15,84,70,RGB(10,10,11)); box(85,21,70,58,RGB(23,17,12)); box(92,27,56,45,RGB(13,12,12));
+        box(99,36,42,29,RGB(5,5,6)); box(105,45,30,16,RGB(26,9,3)); box(110,48,20,10,RGB(31,17,3)); box(86,76,68,8,RGB(8,8,9));
+        box(18,104,44,24,RGB(15,12,10)); box(14,98,52,8,RGB(24,17,11)); box(178,104,44,24,RGB(15,12,10)); box(174,98,52,8,RGB(24,17,11));
+        box(28,109,24,12,RGB(25,20,14)); box(188,109,24,12,RGB(25,20,14)); person(120,96,RGB(15,15,18)); player(); return;
+    }
     if(district==3){
         box(0,0,W,H,RGB(12,9,7));
         box(7,7,226,146,RGB(23,18,13));
@@ -212,7 +221,7 @@ static void world_scene(void){
 static void conversation_scene(void){
     box(0,0,W,H,RGB(5,8,14));
     box(0,0,W,25,RGB(12,17,27));
-    glyphline(10,9,speaker==NPC_VENDOR?"MARKET VENDOR":speaker==NPC_TOWNSMAN?"CITY RESIDENT":speaker==NPC_CLERK?"LEDGER CLERK":speaker==NPC_JILL?"JILLS HOME":speaker==NPC_BED?"FAMILY BEDROOM":speaker==NPC_BECKETT?"BECKETT":speaker==NPC_COLEMAN?"COLEMAN":speaker==NPC_CAMPBELL?"CAMPBELL":speaker==NPC_NOAH?"NOAH":"MARKET SQUARE");
+    glyphline(10,9,speaker==NPC_VENDOR?"MARKET VENDOR":speaker==NPC_TOWNSMAN?"CITY RESIDENT":speaker==NPC_CLERK?"LEDGER CLERK":speaker==NPC_JILL?"JILLS HOME":speaker==NPC_BED?"FAMILY BEDROOM":speaker==NPC_BECKETT?"BECKETT":speaker==NPC_COLEMAN?"COLEMAN":speaker==NPC_CAMPBELL?"CAMPBELL":speaker==NPC_NOAH?"NOAH":speaker==NPC_BLACKSMITH?"BLACKSMITH":"MARKET SQUARE");
     portrait(speaker);
     panel(88,34,140,74);
     if(speaker==NPC_VENDOR){
@@ -252,6 +261,9 @@ static void conversation_scene(void){
         glyphline(96,48,"THE LITTLE ONE REACHES UP.");
         glyphline(96,64,"A FAMILIAR, HAPPY SMILE.");
         glyphline(96,88,"PRESS A TO CLOSE.");
+    }else if(speaker==NPC_BLACKSMITH){
+        if(page==0){glyphline(96,46,"A TEMPERED BLADE.");glyphline(96,60,"20 GOLD. STRONGER STRIKES.");glyphline(96,82,"A: BUY  B: LEAVE.");}
+        else{glyphline(96,48,last_purchase==3?"YOUR BLADE IS READY.":last_purchase==4?"NOT ENOUGH GOLD.":"YOUR BLADE IS ALREADY TEMPERED.");glyphline(96,66,"YOUR STRIKES WILL HIT HARDER.");glyphline(96,88,"PRESS A TO CLOSE.");}
     }else{
         if(page==0){glyphline(96,48,"MARKET SQUARE");glyphline(96,64,"THE HEART OF THE CITY.");glyphline(96,88,"PRESS A TO READ.");}
         else{glyphline(96,48,"MERCHANTS GATHER HERE.");glyphline(96,64,"WATCH YOUR PURSE.");glyphline(96,88,"PRESS A TO CLOSE.");}
@@ -311,6 +323,10 @@ static int near(int x,int y,int tx,int ty,int r){
     int dx=x-tx,dy=y-ty; return dx*dx+dy*dy<=r*r;
 }
 static int blocked(int x,int y){
+    if(district==4){
+        if(x>7&&x<79&&y>6&&y<63) return 1; if(x>161&&x<233&&y>6&&y<63) return 1;
+        if(x>76&&x<164&&y>13&&y<86) return 1; if(x>12&&x<67&&y>96&&y<132) return 1; if(x>173&&x<227&&y>96&&y<132) return 1; return 0;
+    }
     if(district==3){
         if(x>12&&x<88&&y>55&&y<96) return 1;
         if(x>148&&x<223&&y>12&&y<53) return 1;
@@ -361,6 +377,8 @@ static void interaction_hint(void){
        (district==1&&(facing_target(70,116)||facing_target(178,116)))){
         panel(4,136,82,20);
         glyphline(11,143,"A: TALK");
+    }else if(district==4&&facing_target(120,96)){
+        panel(4,136,100,20); glyphline(11,143,"A: TALK");
     }else if(district&&facing_target(120,118)){
         panel(4,136,82,20); glyphline(11,143,"A: TALK");
     }else if((!district&&facing_target(120,80))||(district&&facing_target(120,90))){
@@ -370,7 +388,7 @@ static void interaction_hint(void){
 }
 static void world_status(void){
     panel(124,4,112,17);
-    glyphline(130,10,district==3?"JILLS HOME":district==2?"RESIDENTIAL":district==1?"MERCHANT ROW":"MARKET SQUARE");
+    glyphline(130,10,district==4?"CRAFTSMENS ROW":district==3?"JILLS HOME":district==2?"RESIDENTIAL":district==1?"MERCHANT ROW":"MARKET SQUARE");
     char status[28]="HP ";
     int n=player_hp, pos=3;
     if(n>=10) status[pos++]=(char)('0'+(n/10)%10);
@@ -433,7 +451,7 @@ static void battle_input(u16 down){
     if(down&KEY_B){battle_msg=4;return;}
     if(down&KEY_A){
         if(choice==0){
-            enemy_hp-=6;
+            enemy_hp-=(weapon_level?10:6);
             if(enemy_hp<=0){battle_msg=3;return;}
             battle_msg=1;
         }else if(choice==1){
@@ -470,6 +488,11 @@ int main(void){
                     if(ledger_quest==0) ledger_quest=1;
                     else if(ledger_quest==2){ledger_quest=3;gold+=10;}
                     talk=0;
+                }else if(speaker==NPC_BLACKSMITH&&page==0){
+                    if(weapon_level) last_purchase=0;
+                    else if(gold>=20){gold-=20;weapon_level=1;last_purchase=3;save_game();}
+                    else last_purchase=4;
+                    page=1;
                 }else if(speaker==NPC_VENDOR&&page==0){
                     if(district&&ledger_quest==1){ledger_quest=2;page=1;last_purchase=2;}
                     else{if(gold>=8){gold-=8;potions++;last_purchase=1;}
@@ -492,7 +515,8 @@ int main(void){
             else if(district==1&&px<=8){district=0;px=228;py=112;}
             else if(district==1&&px>=232){district=2;px=12;py=112;}
             else if(district==2&&px<=8){district=1;px=228;py=112;}
-            else if(district==3&&py>=145&&px>96&&px<144){district=2;px=120;py=105;}
+            else if((district==3||district==4)&&py>=145&&px>96&&px<144){district=2;px=120;py=105;}
+            else if(district==2&&py>=145&&px>96&&px<144){district=4;px=120;py=135;}
             if(moving) anim++;
             if(down&KEY_A){
                 if(!district&&facing_target(70,100)) start_talk(NPC_VENDOR);
@@ -504,6 +528,7 @@ int main(void){
                 else if(district==1&&facing_target(120,118)) start_talk(NPC_CLERK);
                 else if(district==2&&facing_target(120,96)){district=3;px=120;py=130;}
                 else if(district==2&&facing_target(120,105)) start_talk(NPC_JILL);
+                else if(district==4&&facing_target(120,96)) start_talk(NPC_BLACKSMITH);
                 else if(district==3&&facing_target(50,70)){player_hp=24;start_talk(NPC_BED);save_game();}
                 else if(district==3&&facing_target(120,81)) start_talk(NPC_JILL);
                 else if(district==3&&facing_target(91,108)) start_talk(NPC_BECKETT);
