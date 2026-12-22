@@ -100,7 +100,7 @@ static void player(void){
     }
 }
 static void glyphline(int x,int y,const char *s){
-    static const unsigned char g[38][5]={
+    static const unsigned char g[45][5]={
     {0,0,0,0,0},{6,5,7,5,5},{6,5,6,5,6},{3,4,4,4,3},{6,5,5,5,6},
     {7,4,6,4,7},{7,4,6,4,4},{3,4,5,5,3},{5,5,7,5,5},{7,2,2,2,7},
     {1,1,1,5,2},{5,5,6,5,5},{4,4,4,4,7},{5,7,7,5,5},{5,7,7,7,5},
@@ -108,12 +108,12 @@ static void glyphline(int x,int y,const char *s){
     {7,2,2,2,2},{5,5,5,5,7},{5,5,5,5,2},{5,5,7,7,5},{5,5,2,5,5},
     {5,5,2,2,2},{7,1,2,4,7},{2,5,5,5,2},{2,6,2,2,7},{6,1,2,4,7},
     {6,1,2,1,6},{5,5,7,1,1},{7,4,6,1,6},{3,4,6,5,2},{7,1,2,2,2},
-    {2,5,2,5,2},{6,5,6,5,6},{3,4,2,0,2}};
-    const char *alphabet=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?'-:";
+    {2,5,2,5,2},{6,5,6,5,6},{3,4,2,0,2},{7,1,2,0,2},{7,5,7,4,7},{7,1,3,1,7},{2,5,2,0,2},{0,0,0,0,7},{0,0,0,0,0},{0,0,0,0,0}};
+    const char *alphabet=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?'-:>";
     for(int i=0;s[i] && x<228;i++,x+=4){
         char c=s[i]; if(c>='a'&&c<='z') c-=32;
         int n=0; while(alphabet[n]&&alphabet[n]!=c)n++;
-        if(n>37)n=0;
+        if(n>44)n=0;
         for(int yy=0;yy<5;yy++) for(int xx=0;xx<3;xx++)
             if(g[n][yy]&(1<<(2-xx))) box(x+xx,y+yy,1,1,RGB(31,31,31));
     }
@@ -335,6 +335,8 @@ static void pause_scene(void){
     glyphline(12,10,"PAUSED");
     panel(24,38,192,82);
     glyphline(39,48,"CITY OF DESTRUCTION");
+    box(38,64+pause_choice*15,164,13,RGB(20,17,5));
+    box(38,64+pause_choice*15,3,13,RGB(31,25,7));
     glyphline(48,67,pause_choice==0?"> RESUME":"  RESUME");
     glyphline(48,82,pause_choice==1?"> QUEST JOURNAL":"  QUEST JOURNAL");
     glyphline(48,97,pause_choice==2?"> SAVE AND RESUME":"  SAVE AND RESUME");
@@ -444,6 +446,8 @@ static void battle_scene(void){
     if(battle_msg==0){
         panel(4,96,232,60);
         glyphline(12,102,"WHAT WILL YOU DO?");
+        box(10+choice*73,112,67,15,RGB(20,17,5));
+        box(10+choice*73,112,3,15,RGB(31,25,7));
         glyphline(18,116,choice==0?"> FIGHT":"  FIGHT");
         glyphline(91,116,choice==1?"> ITEM":"  ITEM");
         glyphline(164,116,choice==2?"> RUN":"  RUN");
@@ -461,7 +465,7 @@ static void battle_scene(void){
     }
 }
 static void start_battle(void){battle=1;choice=0;enemy_hp=18;battle_msg=0;}
-static void battle_input(u16 down,u16 nav){
+static void battle_input(u16 down){
     if(battle_msg){
         if(down&KEY_A){
             if(battle_msg==3){gold+=5;player_hp=24;tough_defeated=1;street_quest=2;battle=0;talk=0;}
@@ -475,8 +479,8 @@ static void battle_input(u16 down,u16 nav){
         }
         return;
     }
-    if(nav&(KEY_LEFT|KEY_UP)){choice=(choice+2)%3;return;}
-    if(nav&(KEY_RIGHT|KEY_DOWN)){choice=(choice+1)%3;return;}
+    if(down&(KEY_LEFT|KEY_UP)){choice=(choice+2)%3;return;}
+    if(down&(KEY_RIGHT|KEY_DOWN)){choice=(choice+1)%3;return;}
     if(down&KEY_B){battle_msg=4;return;}
     if(down&KEY_A){
         if(choice==0){
@@ -495,13 +499,13 @@ int main(void){
     irqInit(); irqEnable(IRQ_VBLANK); SetMode(MODE_3|BG2_ENABLE); load_game();
     while(1){
         scanKeys();
-        u16 down=keysDown(), held=keysHeld(), nav=keysDownRepeat();
+        u16 down=keysDown(), held=keysHeld();
         if(!talk&&!battle&&!journal&&!pause_menu&&(down&KEY_START)) pause_menu=1;
         if(!talk&&!battle&&!pause_menu&&(down&KEY_SELECT)) journal=1;
         if(pause_menu){
             if(down&KEY_B) pause_menu=0;
-            else if(nav&KEY_UP) pause_choice=(pause_choice+2)%3;
-            else if(nav&KEY_DOWN) pause_choice=(pause_choice+1)%3;
+            else if(down&KEY_UP) pause_choice=(pause_choice+2)%3;
+            else if(down&KEY_DOWN) pause_choice=(pause_choice+1)%3;
             else if(down&KEY_A){
                 if(pause_choice==0) pause_menu=0;
                 else if(pause_choice==1){pause_menu=0;journal=1;}
@@ -530,9 +534,9 @@ int main(void){
                 else talk=0;
             }
         }else if(battle){
-            battle_input(down,nav);
+            battle_input(down);
         }else{
-            int speed=(held&KEY_B)?5:3;
+            int speed=(held&KEY_B)?6:4;
             int nx=px, ny=py, moving=0;
             if(held&KEY_UP){ny-=speed;facing=1;moving=1;}
             if(held&KEY_DOWN){ny+=speed;facing=0;moving=1;}
