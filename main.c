@@ -11,7 +11,11 @@
 static u16 frame_buffer[W*H] __attribute__((section(".ewram")));
 
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
-static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0, street_quest=0, weapon_level=0;
+static int gold=12, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0, street_quest=0, weapon_level=0;
+#define DAY_FRAMES 216000u
+#define NIGHT_START 162000u
+#define NIGHT_WARNING 144000u
+static u32 day_frames=0; static u8 fatigue=0;
 static int interior=0, interior_kind=0, return_district=0, return_px=120, return_py=112;
 static int menu_page=0, menu_choice=0;
 
@@ -25,9 +29,8 @@ static void save_game(void){
     u8 data[16];
     data[0]='P'; data[1]='P'; data[2]=1;
     data[3]=(u8)px; data[4]=(u8)py; data[5]=(u8)district;
-    data[6]=(u8)player_hp; data[7]=(u8)gold; data[8]=(u8)potions;
-    data[9]=(u8)tough_defeated; data[10]=(u8)ledger_quest;
-    data[11]=(u8)facing; data[12]=(u8)street_quest; data[13]=(u8)weapon_level; data[14]=0;
+    data[6]=(u8)player_hp; data[7]=(u8)gold; data[8]=(u8)tough_defeated;
+    data[9]=(u8)ledger_quest; data[10]=(u8)facing; data[11]=(u8)street_quest; data[12]=(u8)weapon_level; data[13]=0; data[14]=0;
     u8 sum=0x5A;
     for(int i=0;i<15;i++) sum=(u8)((sum<<1)|(sum>>7)),sum=(u8)(sum+data[i]);
     data[15]=sum;
@@ -41,11 +44,11 @@ static void load_game(void){
     for(int i=0;i<15;i++) sum=(u8)((sum<<1)|(sum>>7)),sum=(u8)(sum+data[i]);
     if(sum!=data[15]) return;
     px=data[3]; py=data[4]; district=data[5];
-    player_hp=data[6]; gold=data[7]; potions=data[8];
-    tough_defeated=data[9]; ledger_quest=data[10]; facing=data[11]; street_quest=data[12]; weapon_level=data[13];
+    player_hp=data[6]; gold=data[7]; tough_defeated=data[8]; ledger_quest=data[9];
+    facing=data[10]; street_quest=data[11]; weapon_level=data[12];
     if(px<7||px>233||py<65||py>145||district>4||player_hp<1||player_hp>24||
-       gold>250||potions>99||tough_defeated>1||ledger_quest>3||facing>3||street_quest>2||weapon_level>1){
-        px=120;py=112;district=0;player_hp=24;gold=12;potions=1;
+       gold>250||tough_defeated>1||ledger_quest>3||facing>3||street_quest>2||weapon_level>1){
+        px=120;py=112;district=0;player_hp=24;gold=12;
         tough_defeated=0;ledger_quest=0;facing=0;street_quest=0;weapon_level=0;
     }
 }
@@ -283,8 +286,8 @@ static void conversation_scene(void){
     portrait(speaker);
     panel(88,34,140,74);
     if(speaker==NPC_VENDOR){
-        if(page==0){glyphline(96,46,"GOOD DAY, TRAVELER.");glyphline(96,60,"POTIONS ARE 8 GOLD.");glyphline(96,82,"A: BUY  B: LEAVE");}
-        else if(page==1){glyphline(96,48,last_purchase==2?"THE LEDGER? TAKE IT.":last_purchase?"HERE IS YOUR POTION.":"YOU NEED MORE GOLD.");glyphline(96,66,"TAKE CARE OUT THERE.");glyphline(96,88,"PRESS A TO CLOSE.");}
+        if(page==0){glyphline(96,46,"GOOD DAY, TRAVELER.");glyphline(96,60,"THE CITY HAS MANY TEMPTATIONS.");glyphline(96,82,"A: BUY  B: LEAVE");}
+        else if(page==1){glyphline(96,48,last_purchase==2?"THE LEDGER? TAKE IT.":"TAKE CARE OUT THERE.");glyphline(96,66,"TAKE CARE OUT THERE.");glyphline(96,88,"PRESS A TO CLOSE.");}
     }else if(speaker==NPC_TOWNSMAN){
         if(tough_defeated){
             if(page==0){glyphline(96,46,"I HAVE HAD ENOUGH.");glyphline(96,60,"LEAVE ME IN PEACE.");glyphline(96,82,"PRESS A TO CLOSE.");}
@@ -339,11 +342,7 @@ static void conversation_scene(void){
     if(n>=10) status[pos++]=(char)('0'+(n/10)%10);
     status[pos++]=(char)('0'+n%10); status[pos]=0;
     glyphline(174,125,status);
-    char bag[20]="POTIONS ";
-    n=potions; pos=8;
-    if(n>=10) bag[pos++]=(char)('0'+(n/10)%10);
-    bag[pos++]=(char)('0'+n%10); bag[pos]=0;
-    glyphline(174,140,bag);
+    glyphline(174,140,"REST TO RECOVER");
 }
 static void journal_scene(void){
     box(0,0,W,H,RGB(7,10,15));
@@ -388,9 +387,9 @@ static void pause_scene(void){
         panel(8,145,224,12);glyphline(16,149,"B: BACK");
     }else if(menu_page==2){
         panel(12,35,216,100);glyphline(23,46,"CARRIED ITEMS");
-        glyphline(23,65,"HEALING POTIONS");glyphline(23,88,"GOLD");
+        glyphline(23,65,"NO CONSUMABLES");glyphline(23,88,"GOLD");
         char nbuf[8];int n=gold,p=0;if(n>=100)nbuf[p++]='0'+n/100;if(n>=10)nbuf[p++]='0'+(n/10)%10;nbuf[p++]='0'+n%10;nbuf[p]=0;glyphline(185,88,nbuf);
-        char qbuf[4];qbuf[0]='0'+(potions/10)%10;qbuf[1]='0'+potions%10;qbuf[2]=0;glyphline(185,65,qbuf);
+        glyphline(185,65,"--");
         panel(12,142,216,14);glyphline(20,147,"B: BACK");
     }else{
         panel(12,35,216,100);glyphline(23,46,"EQUIPPED WEAPON");
@@ -474,7 +473,7 @@ static void interaction_hint(void){
 }
 static void world_status(void){
     panel(124,4,112,17);
-    glyphline(130,10,district==4?"CRAFTSMENS ROW":district==3?"JILLS HOME":district==2?"RESIDENTIAL":district==1?"MERCHANT ROW":"MARKET SQUARE");
+    glyphline(130,10,day_frames>=NIGHT_START?"NIGHTFALL":day_frames>=NIGHT_WARNING?"CLOSING SOON":district==4?"CRAFTSMENS ROW":district==3?"JILLS HOME":district==2?"RESIDENTIAL":district==1?"MERCHANT ROW":"MARKET SQUARE");
     char status[28]="HP ";
     int n=player_hp, pos=3;
     if(n>=10) status[pos++]=(char)('0'+(n/10)%10);
@@ -482,10 +481,6 @@ static void world_status(void){
     status[pos++]=' '; status[pos++]='G'; status[pos++]=' ';
     n=gold;
     if(n>=100) status[pos++]=(char)('0'+(n/100)%10);
-    if(n>=10) status[pos++]=(char)('0'+(n/10)%10);
-    status[pos++]=(char)('0'+n%10);
-    status[pos++]=' '; status[pos++]='P'; status[pos++]=' ';
-    n=potions;
     if(n>=10) status[pos++]=(char)('0'+(n/10)%10);
     status[pos++]=(char)('0'+n%10);
     status[pos]=0;
@@ -511,8 +506,7 @@ static void battle_scene(void){
         box(10+choice*73,112,67,15,RGB(20,17,5));
         box(10+choice*73,112,3,15,RGB(31,25,7));
         glyphline(18,116,choice==0?"> FIGHT":"  FIGHT");
-        glyphline(91,116,choice==1?"> ITEM":"  ITEM");
-        glyphline(164,116,choice==2?"> RUN":"  RUN");
+        glyphline(91,116,choice==1?"> RUN":"  RUN");
         glyphline(12,140,"UP DOWN TO SELECT - A TO CONFIRM");
     }else{
         panel(4,120,232,36);
@@ -521,9 +515,7 @@ static void battle_scene(void){
         else if(battle_msg==3){glyphline(12,128,"YOU WIN THE ENCOUNTER!");glyphline(12,142,"PRESS A TO CONTINUE.");}
         else if(battle_msg==4){glyphline(12,128,"YOU ESCAPE THE FIGHT.");glyphline(12,142,"PRESS A TO CONTINUE.");}
         else if(battle_msg==5){glyphline(12,128,"YOU ARE WORN OUT.");glyphline(12,142,"PRESS A TO RETURN.");}
-        else if(battle_msg==6){glyphline(12,128,"YOU USE A POTION.");glyphline(12,142,"PRESS A TO CONTINUE.");}
-        else if(battle_msg==7){glyphline(12,128,"YOU HAVE NO POTIONS.");glyphline(12,142,"PRESS A TO RETURN.");}
-        else if(battle_msg==8){glyphline(12,128,"YOU ARE ALREADY AT FULL HEALTH.");glyphline(12,142,"PRESS A TO RETURN.");}
+        
     }
 }
 static void start_battle(void){battle=1;choice=0;enemy_hp=18;battle_msg=0;}
@@ -533,27 +525,22 @@ static void battle_input(u16 down){
             if(battle_msg==3){gold+=5;player_hp=24;tough_defeated=1;street_quest=2;battle=0;talk=0;}
             else if(battle_msg==4){battle=0;talk=0;}
             else if(battle_msg==5){player_hp=12;battle=0;talk=0;}
-            else if(battle_msg==1||battle_msg==6){
+            else if(battle_msg==1){
                 player_hp-=4;
                 if(player_hp<=0) battle_msg=5;
                 else battle_msg=2;
-            }else if(battle_msg==2||battle_msg==7||battle_msg==8) battle_msg=0;
+            }else if(battle_msg==2) battle_msg=0;
         }
         return;
     }
-    if(down&(KEY_LEFT|KEY_UP)){choice=(choice+2)%3;return;}
-    if(down&(KEY_RIGHT|KEY_DOWN)){choice=(choice+1)%3;return;}
+    if(down&(KEY_LEFT|KEY_UP)){choice=(choice+1)%2;return;}
+    if(down&(KEY_RIGHT|KEY_DOWN)){choice=(choice+1)%2;return;}
     if(down&KEY_B){battle_msg=4;return;}
     if(down&KEY_A){
         if(choice==0){
             enemy_hp-=(weapon_level?10:6);
             if(enemy_hp<=0){battle_msg=3;return;}
             battle_msg=1;
-        }else if(choice==1){
-            if(potions>0&&player_hp<24){
-                potions--;player_hp+=10;if(player_hp>24)player_hp=24;
-                battle_msg=6;
-            }else battle_msg=(potions<=0)?7:8;
         }else battle_msg=4;
     }
 }
@@ -561,6 +548,9 @@ int main(void){
     irqInit(); irqEnable(IRQ_VBLANK); SetMode(MODE_3|BG2_ENABLE); load_game();
     while(1){
         scanKeys();
+        /* 45-minute day, 15-minute night; each frame advances the in-game clock. */
+        day_frames++;
+        if(day_frames>=DAY_FRAMES){day_frames=0;if(fatigue<5)fatigue++;}
         u16 down=keysDown(), held=keysHeld();
         if(!talk&&!battle&&!journal&&!pause_menu&&(down&KEY_START)){pause_menu=1;menu_page=0;menu_choice=0;}
         if(!talk&&!battle&&!pause_menu&&(down&KEY_SELECT)) journal=1;
@@ -594,15 +584,15 @@ int main(void){
                     page=1;
                 }else if(speaker==NPC_VENDOR&&page==0){
                     if(district&&ledger_quest==1){ledger_quest=2;page=1;last_purchase=2;}
-                    else{if(gold>=8){gold-=8;potions++;last_purchase=1;}
-                    page=1;}
+                    else{page=1;last_purchase=0;}
                 }else if(page==0) page=1;
                 else talk=0;
             }
         }else if(battle){
             battle_input(down);
         }else{
-            int speed=(held&KEY_B)?11:8;
+            int base_speed=(held&KEY_B)?11:8;
+            int speed=base_speed-(fatigue>2?2:fatigue); if(speed<5)speed=5;
             int nx=px, ny=py, moving=0;
             if(held&KEY_UP){ny-=speed;facing=1;moving=1;}
             if(held&KEY_DOWN){ny+=speed;facing=0;moving=1;}
@@ -640,7 +630,7 @@ int main(void){
                 else if(district==2&&facing_target(120,96)){district=3;px=120;py=130;}
                 else if(district==2&&facing_target(120,105)) start_talk(NPC_JILL);
                 else if(district==4&&facing_target(120,96)) start_talk(NPC_BLACKSMITH);
-                else if(district==3&&facing_target(50,70)){player_hp=24;start_talk(NPC_BED);save_game();}
+                else if(district==3&&facing_target(50,70)){player_hp=24;fatigue=0;day_frames=0;start_talk(NPC_BED);save_game();}
                 else if(district==3&&facing_target(120,81)) start_talk(NPC_JILL);
                 else if(district==3&&facing_target(91,108)) start_talk(NPC_BECKETT);
                 else if(district==3&&facing_target(148,108)) start_talk(NPC_COLEMAN);
