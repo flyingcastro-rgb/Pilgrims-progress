@@ -387,7 +387,7 @@ static int near(int x,int y,int tx,int ty,int r){
 static int blocked(int x,int y){
     if(interior) return 0;
     if(district==4){
-        if(x>7&&x<79&&y>6&&y<63) return 1; if(x>161&&x<233&&y>6&&y<63) return 1;
+        if(x>7&&x<79&&y>6&&y<63 && !(x>34&&x<51&&y>47)) return 1; if(x>161&&x<233&&y>6&&y<63 && !(x>189&&x<207&&y>47)) return 1;
         if(x>76&&x<164&&y>13&&y<86) return 1; if(x>12&&x<67&&y>96&&y<132) return 1; if(x>173&&x<227&&y>96&&y<132) return 1; return 0;
     }
     if(district==3){
@@ -400,7 +400,7 @@ static int blocked(int x,int y){
     if(district==2){
         if(x>7&&x<79&&y>6&&y<63) return 1;
         if(x>161&&x<233&&y>6&&y<63) return 1;
-        if(x>76&&x<164&&y>18&&y<101) return 1;
+        if(x>76&&x<164&&y>18&&y<101 && !(x>106&&x<134&&y>84)) return 1;
         if(near(x,y,11,85,10)||near(x,y,228,85,10)) return 1;
         return 0;
     }
