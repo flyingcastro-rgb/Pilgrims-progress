@@ -142,7 +142,9 @@ static void interior_scene(void){
     box(13,13,214,5,RGB(31,25,17)); box(13,141,214,5,RGB(31,25,17));
     box(18,18,204,118,RGB(21,17,14)); box(24,24,192,106,RGB(23,19,15));
     box(24,24,192,3,RGB(12,9,7)); box(24,24,3,106,RGB(12,9,7)); box(213,24,3,106,RGB(12,9,7));
+    /* Bright threshold and open door make the exit unmistakable. */
     box(104,132,32,14,RGB(8,6,5)); box(109,134,22,10,RGB(18,12,8));
+    box(112,130,16,2,RGB(31,24,12));
     if(interior_kind==1){
         box(28,42,54,35,RGB(12,10,8)); box(32,46,46,27,RGB(29,22,14));
         box(158,38,48,45,RGB(10,12,15)); box(162,42,40,37,RGB(18,24,27));
@@ -227,8 +229,10 @@ static void world_scene(void){
         tree(4,75); tree(219,75);
         box(104,111,32,15,RGB(11,15,9));
         box(108,114,24,9,RGB(17,22,13));
+        person(48,108,RGB(13,16,24));
         person(88,108,RGB(13,16,24));
         person(151,108,RGB(18,13,8));
+        person(182,108,RGB(18,13,8));
         player();
         return;
     }
@@ -429,7 +433,10 @@ static int facing_target(int tx,int ty){
 }
 static void interaction_hint(void){
     if(interior){panel(4,136,100,20);glyphline(11,143,"A: EXIT");return;}
-    if(district==2&&(facing_target(95,111)||facing_target(158,111))){panel(4,136,82,20);glyphline(11,143,"A: TALK");
+    if(district==2&&(facing_target(55,111)||facing_target(95,111)||facing_target(158,111)||facing_target(189,111))){panel(4,136,82,20);glyphline(11,143,"A: TALK");
+    }else if((district==0||district==1)&&(facing_target(42,60)||facing_target(120,60)||facing_target(197,60))||
+             (district==2&&(facing_target(43,60)||facing_target(197,60)))){
+        panel(4,136,100,20); glyphline(11,143,"A: ENTER");
     }else if(district==3&&facing_target(50,70)){
         panel(4,136,82,20); glyphline(11,143,"A: REST");
     }else if(district==3&&(facing_target(120,81)||facing_target(91,108)||facing_target(148,108)||facing_target(91,128)||facing_target(148,128))){
@@ -592,8 +599,10 @@ int main(void){
             if(down&KEY_A){
                 if(interior&&facing_target(120,145)) leave_interior();
                 else if(interior) { }
+                else if(district==2&&facing_target(55,111)) start_talk(NPC_RESIDENT);
                 else if(district==2&&facing_target(95,111)) start_talk(NPC_RESIDENT);
                 else if(district==2&&facing_target(158,111)) start_talk(NPC_RESIDENT);
+                else if(district==2&&facing_target(189,111)) start_talk(NPC_RESIDENT);
                 else if((district==0||district==1)&&facing_target(42,60)) enter_interior(1);
                 else if((district==0||district==1)&&facing_target(120,60)) enter_interior(2);
                 else if((district==0||district==1)&&facing_target(197,60)) enter_interior(1);
