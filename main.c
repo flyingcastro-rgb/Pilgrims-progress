@@ -13,6 +13,7 @@ static u16 frame_buffer[W*H] __attribute__((section(".ewram")));
 static int px=120, py=112, facing=0, talk=0, page=0, speaker=0, battle=0, choice=0, player_hp=24, enemy_hp=18, battle_msg=0;
 static int gold=12, potions=1, last_purchase=0, anim=0, tough_defeated=0, district=0, ledger_quest=0, journal=0, pause_menu=0, pause_choice=0, street_quest=0, weapon_level=0;
 static int interior=0, interior_kind=0, return_district=0, return_px=120, return_py=112;
+static int menu_page=0, menu_choice=0;
 
 enum { NPC_VENDOR, NPC_TOWNSMAN, NPC_SIGN, NPC_CLERK, NPC_JILL, NPC_BED, NPC_BECKETT, NPC_COLEMAN, NPC_CAMPBELL, NPC_NOAH, NPC_BLACKSMITH, NPC_RESIDENT };
 
@@ -368,18 +369,35 @@ static void journal_scene(void){
     glyphline(17,141,"SELECT OR B: CLOSE");
 }
 static void pause_scene(void){
-    box(0,0,W,H,RGB(5,8,14));
-    box(0,0,W,28,RGB(15,20,29));
-    glyphline(12,10,"PAUSED");
-    panel(24,38,192,82);
-    glyphline(39,48,"CITY OF DESTRUCTION");
-    box(38,64+pause_choice*15,164,13,RGB(20,17,5));
-    box(38,64+pause_choice*15,3,13,RGB(31,25,7));
-    glyphline(48,67,pause_choice==0?"> RESUME":"  RESUME");
-    glyphline(48,82,pause_choice==1?"> QUEST JOURNAL":"  QUEST JOURNAL");
-    glyphline(48,97,pause_choice==2?"> SAVE AND RESUME":"  SAVE AND RESUME");
-    panel(24,130,192,24);
-    glyphline(34,139,"UP DOWN SELECT  A: OK");
+    box(0,0,W,H,RGB(5,8,14)); box(0,0,W,25,RGB(15,20,29));
+    glyphline(12,9,menu_page==0?"ADVENTURER MENU":menu_page==1?"WORLD MAP":menu_page==2?"INVENTORY":"EQUIPMENT");
+    if(menu_page==0){
+        panel(18,32,204,104);
+        const char *items[5]={"RESUME","MAP","INVENTORY","QUEST JOURNAL","EQUIPMENT"};
+        for(int i=0;i<5;i++){if(i==menu_choice)box(29,43+i*17,182,14,RGB(20,17,5));glyphline(40,47+i*17,items[i]);}
+        panel(18,141,204,15);glyphline(25,146,"UP DOWN SELECT  A: OPEN  B: CLOSE");
+    }else if(menu_page==1){
+        panel(8,31,224,111);glyphline(18,40,"CITY OF DESTRUCTION");
+        box(14,83,64,22,RGB(18,17,14));box(87,53,66,22,RGB(14,20,17));
+        box(158,83,68,22,RGB(18,17,14));box(87,113,66,20,RGB(19,14,12));
+        if(district==0)box(14,83,64,22,RGB(24,21,6));
+        if(district==1||district==4)box(87,53,66,22,RGB(24,21,6));
+        if(district==2)box(158,83,68,22,RGB(24,21,6));
+        if(district==3)box(87,113,66,20,RGB(24,21,6));
+        glyphline(21,92,"MARKET");glyphline(95,61,"MERCHANT");glyphline(165,92,"RESIDENTIAL");glyphline(97,120,"HOME CRAFT");
+        panel(8,145,224,12);glyphline(16,149,"B: BACK");
+    }else if(menu_page==2){
+        panel(12,35,216,100);glyphline(23,46,"CARRIED ITEMS");
+        glyphline(23,65,"HEALING POTIONS");glyphline(23,88,"GOLD");
+        char nbuf[8];int n=gold,p=0;if(n>=100)nbuf[p++]='0'+n/100;if(n>=10)nbuf[p++]='0'+(n/10)%10;nbuf[p++]='0'+n%10;nbuf[p]=0;glyphline(185,88,nbuf);
+        char qbuf[4];qbuf[0]='0'+(potions/10)%10;qbuf[1]='0'+potions%10;qbuf[2]=0;glyphline(185,65,qbuf);
+        panel(12,142,216,14);glyphline(20,147,"B: BACK");
+    }else{
+        panel(12,35,216,100);glyphline(23,46,"EQUIPPED WEAPON");
+        glyphline(23,68,weapon_level?"TEMPERED BLADE":"TRAVELERS BLADE");
+        glyphline(23,88,weapon_level?"DAMAGE: 10":"DAMAGE: 6");glyphline(23,108,"ARMOR: NONE");
+        panel(12,142,216,14);glyphline(20,147,"B: BACK");
+    }
 }
 static int near(int x,int y,int tx,int ty,int r){
     int dx=x-tx,dy=y-ty; return dx*dx+dy*dy<=r*r;
@@ -544,17 +562,21 @@ int main(void){
     while(1){
         scanKeys();
         u16 down=keysDown(), held=keysHeld();
-        if(!talk&&!battle&&!journal&&!pause_menu&&(down&KEY_START)) pause_menu=1;
+        if(!talk&&!battle&&!journal&&!pause_menu&&(down&KEY_START)){pause_menu=1;menu_page=0;menu_choice=0;}
         if(!talk&&!battle&&!pause_menu&&(down&KEY_SELECT)) journal=1;
         if(pause_menu){
-            if(down&KEY_B) pause_menu=0;
-            else if(down&KEY_UP) pause_choice=(pause_choice+2)%3;
-            else if(down&KEY_DOWN) pause_choice=(pause_choice+1)%3;
-            else if(down&KEY_A){
-                if(pause_choice==0) pause_menu=0;
-                else if(pause_choice==1){pause_menu=0;journal=1;}
-                else{save_game();pause_menu=0;}
-            }
+            if(menu_page==0){
+                if(down&KEY_B) pause_menu=0;
+                else if(down&KEY_UP) menu_choice=(menu_choice+4)%5;
+                else if(down&KEY_DOWN) menu_choice=(menu_choice+1)%5;
+                else if(down&KEY_A){
+                    if(menu_choice==0)pause_menu=0;
+                    else if(menu_choice==1)menu_page=1;
+                    else if(menu_choice==2)menu_page=2;
+                    else if(menu_choice==3){pause_menu=0;journal=1;}
+                    else menu_page=3;
+                }
+            }else if(down&KEY_B)menu_page=0;
         }else if(journal){
             if(down&(KEY_B|KEY_SELECT)) journal=0;
         }else if(talk){
@@ -580,7 +602,7 @@ int main(void){
         }else if(battle){
             battle_input(down);
         }else{
-            int speed=(held&KEY_B)?7:5;
+            int speed=(held&KEY_B)?11:8;
             int nx=px, ny=py, moving=0;
             if(held&KEY_UP){ny-=speed;facing=1;moving=1;}
             if(held&KEY_DOWN){ny+=speed;facing=0;moving=1;}
